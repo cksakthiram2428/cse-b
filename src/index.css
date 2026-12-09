@@ -1,0 +1,167 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --color-just-black: #0e100f;
+    --color-surface-elevated: #171a18;
+    --color-surface-white: #ffffff;
+    --color-surface-muted: #d8d5c4;
+    --color-accent: #e5c158;
+    --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  html {
+    scroll-behavior: smooth;
+    background-color: var(--color-just-black);
+    color: var(--color-surface-white);
+  }
+
+  body {
+    background-color: var(--color-just-black);
+    color: var(--color-surface-white);
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    letter-spacing: 0.005em;
+    text-shadow: 0 1px 10px rgba(14, 16, 15, 0.9), 0 1px 2px rgba(14, 16, 15, 0.96);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: 'Bricolage Grotesque', system-ui, sans-serif;
+    text-wrap: balance;
+    color: #ffffff;
+  }
+
+  .font-mono-tabular {
+    font-family: 'JetBrains Mono', monospace;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Linear colourful light-up inside text: sweeps across spectral stops and settles into crisp white/gold */
+.colourful-lightup {
+  color: #ffffff;
+  text-shadow: none;
+  background-image: linear-gradient(
+    90deg,
+    #ffffff 0%,
+    #ffffff 34%,
+    #e5c158 41%,
+    #fb923c 47%,
+    #ec4899 54%,
+    #38bdf8 61%,
+    #4c4a41 68%,
+    #4c4a41 100%
+  );
+  background-size: 300% 100%;
+  background-position: 0% 0%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.colourful-lightup-gold {
+  color: #e5c158;
+  text-shadow: none;
+  background-image: linear-gradient(
+    90deg,
+    #e5c158 0%,
+    #e5c158 34%,
+    #fde047 41%,
+    #f97316 47%,
+    #f472b6 54%,
+    #60a5fa 61%,
+    #4c4a41 68%,
+    #4c4a41 100%
+  );
+  background-size: 300% 100%;
+  background-position: 0% 0%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* High-Contrast WCAG AAA Mode */
+html.high-contrast {
+  --color-just-black: #000000;
+  --color-surface-elevated: #0a0a0a;
+  --color-surface-white: #ffffff;
+  --color-surface-muted: #f3f4f6;
+  --color-accent: #f3d26b;
+}
+
+html.high-contrast .liquid-glass,
+html.high-contrast .liquid-glass-elevated,
+html.high-contrast .liquid-glass-subtle {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+/* Transparent, borderless floating surfaces over stable 3D WebGL stage */
+.liquid-glass {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+
+.liquid-glass:hover {
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.liquid-glass-elevated {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+
+.liquid-glass-subtle {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes slideUp {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.animate-fadeIn {
+  animation: fadeIn 0.2s ease-out forwards;
+}
+
+.animate-slideUp {
+  animation: slideUp 0.2s ease-out forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #0e100f;
+}
+::-webkit-scrollbar-thumb {
+  background: #2b2d2a;
+  border-radius: 100px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #d4af37;
+}
