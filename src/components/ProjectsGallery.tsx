@@ -1,12 +1,11 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   motion,
-  AnimatePresence,
   useMotionValueEvent,
   useReducedMotion,
   useScroll,
 } from 'motion/react';
-import { ArrowUpRight, ChevronLeft, ChevronRight, Layers, Users } from 'lucide-react';
+import { ArrowUpRight, ChevronLeft, ChevronRight, Users } from 'lucide-react';
 import { Student } from '../types';
 import {
   SHOWCASE_CATEGORIES,
@@ -28,18 +27,6 @@ interface ProjectsGalleryProps {
   onTrackEvent?: (eventType: 'projectView') => void;
 }
 
-function smoothstep(edge0: number, edge1: number, x: number): number {
-  const t = Math.max(0, Math.min(1, (x - edge0) / Math.max(1e-5, edge1 - edge0)));
-  return t * t * (3 - 2 * t);
-}
-
-const FRAME_LABELS: Record<1 | 2 | 3 | 4, string> = {
-  1: 'FRAME 01 · SPACE HOLDER',
-  2: 'FRAME 02 · PROJECT REVEAL',
-  3: 'FRAME 03 · EXPANSION',
-  4: 'FRAME 04 · TRANSITION',
-};
-
 export const ProjectsGallery: React.FC<ProjectsGalleryProps> = ({
   aiSummaries,
   aiImages,
@@ -48,8 +35,6 @@ export const ProjectsGallery: React.FC<ProjectsGalleryProps> = ({
 }) => {
   const [selectedCategory, setSelectedCategory] = useState<ShowcaseFilterCategory>('All Projects');
   const [activeIndex, setActiveIndex] = useState<number>(0);
-  const [frameStage, setFrameStage] = useState<1 | 2 | 3 | 4>(1);
-  const [panelVisible, setPanelVisible] = useState<boolean>(false);
   const [rendered3DImages, setRendered3DImages] = useState<Record<string, string>>({});
 
   const sectionRef = useRef<HTMLElement>(null);
@@ -67,11 +52,21 @@ export const ProjectsGallery: React.FC<ProjectsGalleryProps> = ({
   const safeIndex = Math.min(activeIndex, Math.max(0, totalItems - 1));
   const activeProject = filteredProjects[safeIndex] ?? null;
 
+  // Refs for instant, zero-lag 1-scroll carousel state synchronization
+  const activeIndexRef = useRef<number>(0);
+  const stepNonceRef = useRef<number>(1);
+  const stepDirectionRef = useRef<1 | -1>(1);
+  const scrollSyncLockUntilRef = useRef<number>(0);
+  const idleSnapTimerRef = useRef<number>(0);
+
   const sequenceRef = useRef<ShowcaseSequenceState>({
     scrollProgress: 0,
-    frameStage: 1,
-    openAmount: 0,
-    revealAmount: 0,
+    activeIndex: 0,
+    totalItems,
+    stepNonce: 1,
+    stepDirection: 1,
+    openAmount: 0.92,
+    revealAmount: 1,
     holderRotY: 0,
     activeProjectId: activeProject?.id ?? 'standby',
     activeImageUrl: activeProject ? aiImages[activeProject.student.id] || activeProject.imageUrl : '',
@@ -81,18 +76,19 @@ export const ProjectsGallery: React.FC<ProjectsGalleryProps> = ({
     activeIndexLabel: activeProject?.indexLabel ?? '01',
   });
 
-  const computeSequence = useCallback(
-    (rawProgress: number) => {
-      const p = Math.max(0, Math.min(1, rawProgress));
+  const syncSequenceToIndex = useCallback(
+    (idx: number, dir: 1 | -1, rawProgress?: number) => {
       const N = filteredProjects.length;
-
       if (N === 0) {
         sequenceRef.current = {
-          scrollProgress: p,
-          frameStage: 1,
-          openAmount: 0.15,
+          scrollProgress: 0,
+          activeIndex: 0,
+          totalItems: 0,
+          stepNonce: stepNonceRef.current,
+          stepDirection: 1,
+          openAmount: 0.25,
           revealAmount: 0,
-          holderRotY: p * Math.PI,
+          holderRotY: 0,
           activeProjectId: 'standby',
           activeImageUrl: '',
           activeTitle: selectedCategory,
@@ -100,98 +96,29 @@ export const ProjectsGallery: React.FC<ProjectsGalleryProps> = ({
           activeStatus: 'Standby',
           activeIndexLabel: '00',
         };
-        setFrameStage(1);
-        setPanelVisible(false);
         return;
       }
 
-      if (prefersReducedMotion) {
-        const current = filteredProjects[safeIndex] ?? filteredProjects[0];
-        sequenceRef.current = {
-          scrollProgress: p,
-          frameStage: 3,
-          openAmount: 0.85,
-          revealAmount: 1,
-          holderRotY: safeIndex * 0.9,
-          activeProjectId: current.id,
-          activeImageUrl: aiImages[current.student.id] || current.imageUrl,
-          activeTitle: current.name,
-          activeCategory: current.category,
-          activeStatus: current.status,
-          activeIndexLabel: current.indexLabel,
-        };
-        setFrameStage(3);
-        setPanelVisible(true);
-        return;
+      const clamped = Math.max(0, Math.min(N - 1, idx));
+      const prevIdx = activeIndexRef.current;
+      if (clamped !== prevIdx) {
+        stepNonceRef.current += 1;
+        stepDirectionRef.current = dir;
+        activeIndexRef.current = clamped;
       }
 
-      const introFraction = Math.min(0.11, 1 / (N + 1.8));
+      const currentProj = filteredProjects[clamped];
+      const slotProgress = rawProgress ?? (N > 1 ? (clamped + 0.5) / N : 0.5);
 
-      if (p <= introFraction) {
-        const introT = smoothstep(0, introFraction, p);
-        const firstProj = filteredProjects[0];
-        sequenceRef.current = {
-          scrollProgress: p,
-          frameStage: 1,
-          openAmount: introT * 0.28,
-          revealAmount: 0,
-          holderRotY: introT * 0.45,
-          activeProjectId: firstProj.id,
-          activeImageUrl: aiImages[firstProj.student.id] || firstProj.imageUrl,
-          activeTitle: firstProj.name,
-          activeCategory: firstProj.category,
-          activeStatus: firstProj.status,
-          activeIndexLabel: firstProj.indexLabel,
-        };
-        setFrameStage((prev) => (prev === 1 ? prev : 1));
-        setPanelVisible((prev) => (prev ? false : prev));
-        setActiveIndex((prev) => (prev === 0 ? prev : 0));
-        return;
-      }
-
-      const projSpan = (p - introFraction) / Math.max(1e-5, 1 - introFraction);
-      const scaled = projSpan * N;
-      const idx = Math.max(0, Math.min(N - 1, Math.floor(scaled)));
-      const localT = Math.max(0, Math.min(1, scaled - idx));
-      const isLast = idx === N - 1;
-      const retractStart = isLast ? 0.92 : 0.74;
-      const baseRot = 0.45 + idx * (Math.PI * 0.72);
-
-      let nextStage: 1 | 2 | 3 | 4 = 2;
-      let openAmount = 1.0;
-      let revealAmount = 1.0;
-      let holderRotY = baseRot;
-
-      if (localT < 0.28) {
-        // Frame 2 (or post-rotation emergence): facets expand & image projects out of core
-        const t = smoothstep(0, 0.28, localT);
-        nextStage = 2;
-        openAmount = 0.35 + t * 0.65;
-        revealAmount = t;
-        holderRotY = baseRot + t * (Math.PI * 0.24);
-      } else if (localT < retractStart) {
-        // Frame 3: expanded projection & smooth rotation across 45–90 degrees
-        const t = (localT - 0.28) / Math.max(1e-5, retractStart - 0.28);
-        nextStage = 3;
-        openAmount = 1.0;
-        revealAmount = 1.0;
-        holderRotY = baseRot + Math.PI * 0.24 + t * (Math.PI * 0.32);
-      } else {
-        // Frame 4 / 5: current image retracts into core while holder turns toward next face
-        const t = smoothstep(retractStart, 1.0, localT);
-        nextStage = 4;
-        openAmount = 1.0 - t * 0.62;
-        revealAmount = 1.0 - t;
-        holderRotY = baseRot + Math.PI * 0.56 + t * (Math.PI * 0.16);
-      }
-
-      const currentProj = filteredProjects[idx];
       sequenceRef.current = {
-        scrollProgress: p,
-        frameStage: nextStage,
-        openAmount,
-        revealAmount,
-        holderRotY,
+        scrollProgress: slotProgress,
+        activeIndex: clamped,
+        totalItems: N,
+        stepNonce: stepNonceRef.current,
+        stepDirection: stepDirectionRef.current,
+        openAmount: 0.92,
+        revealAmount: 1,
+        holderRotY: clamped * (Math.PI * 0.46),
         activeProjectId: currentProj.id,
         activeImageUrl: aiImages[currentProj.student.id] || currentProj.imageUrl,
         activeTitle: currentProj.name,
@@ -200,12 +127,43 @@ export const ProjectsGallery: React.FC<ProjectsGalleryProps> = ({
         activeIndexLabel: currentProj.indexLabel,
       };
 
-      const shouldShowPanel = revealAmount > 0.14;
-      setActiveIndex((prev) => (prev === idx ? prev : idx));
-      setFrameStage((prev) => (prev === nextStage ? prev : nextStage));
-      setPanelVisible((prev) => (prev === shouldShowPanel ? prev : shouldShowPanel));
+      setActiveIndex((prev) => (prev === clamped ? prev : clamped));
     },
-    [filteredProjects, prefersReducedMotion, safeIndex, selectedCategory, aiImages]
+    [filteredProjects, selectedCategory, aiImages]
+  );
+
+  const goToProjectIndex = useCallback(
+    (nextIdx: number, forcedDir?: 1 | -1, alignScroll = true) => {
+      const N = filteredProjects.length;
+      if (N === 0) return;
+
+      const clamped = Math.max(0, Math.min(N - 1, nextIdx));
+      const dir: 1 | -1 = forcedDir ?? (clamped >= activeIndexRef.current ? 1 : -1);
+
+      if (clamped !== activeIndexRef.current) {
+        stepNonceRef.current += 1;
+        stepDirectionRef.current = dir;
+        activeIndexRef.current = clamped;
+      }
+
+      const slotProgress = N > 1 ? (clamped + 0.5) / N : 0.5;
+      syncSequenceToIndex(clamped, dir, slotProgress);
+
+      if (alignScroll && sectionRef.current && !prefersReducedMotion) {
+        const rect = sectionRef.current.getBoundingClientRect();
+        const sectionTop = window.scrollY + rect.top;
+        const scrollable = Math.max(1, sectionRef.current.offsetHeight - window.innerHeight);
+        const targetTop = sectionTop + scrollable * slotProgress;
+
+        // Instant scroll-slot sync keeps the sticky stage completely stationary without CSS smooth-scroll lag
+        scrollSyncLockUntilRef.current = performance.now() + 140;
+        window.scrollTo({
+          top: targetTop,
+          behavior: 'instant' as ScrollBehavior,
+        });
+      }
+    },
+    [filteredProjects, prefersReducedMotion, syncSequenceToIndex]
   );
 
   const { scrollYProgress } = useScroll({
@@ -214,15 +172,123 @@ export const ProjectsGallery: React.FC<ProjectsGalleryProps> = ({
   });
 
   useMotionValueEvent(scrollYProgress, 'change', (latest) => {
-    computeSequence(latest);
+    if (prefersReducedMotion || totalItems === 0) return;
+    if (performance.now() < scrollSyncLockUntilRef.current) return;
+
+    const p = Math.max(0, Math.min(1, latest));
+    const idx = Math.min(totalItems - 1, Math.max(0, Math.floor(p * totalItems)));
+    if (idx !== activeIndexRef.current) {
+      const dir: 1 | -1 = idx > activeIndexRef.current ? 1 : -1;
+      syncSequenceToIndex(idx, dir, p);
+    }
+
+    // Idle settle snap after manual scrollbar drag / touch swipe so it never lands off-slot
+    if (idleSnapTimerRef.current) window.clearTimeout(idleSnapTimerRef.current);
+    idleSnapTimerRef.current = window.setTimeout(() => {
+      const sec = sectionRef.current;
+      if (!sec || totalItems <= 1) return;
+      const rect = sec.getBoundingClientRect();
+      if (rect.top <= 4 && rect.bottom >= window.innerHeight - 4) {
+        const curIdx = activeIndexRef.current;
+        const targetProgress = (curIdx + 0.5) / totalItems;
+        const sectionTop = window.scrollY + rect.top;
+        const scrollable = Math.max(1, sec.offsetHeight - window.innerHeight);
+        const targetTop = sectionTop + scrollable * targetProgress;
+        if (Math.abs(window.scrollY - targetTop) > 12) {
+          scrollSyncLockUntilRef.current = performance.now() + 140;
+          window.scrollTo({ top: targetTop, behavior: 'instant' as ScrollBehavior });
+        }
+      }
+    }, 140);
   });
+
+  // Exact 1-scroll-per-project wheel & trackpad carousel interceptor when #projects is pinned
+  useEffect(() => {
+    if (prefersReducedMotion || totalItems <= 1) return;
+
+    let wheelAccum = 0;
+    let lockedDir = 0;
+    let lockUntil = 0;
+    let stepAt = 0;
+    let prevAbsDy = 0;
+
+    const onWheel = (e: WheelEvent) => {
+      const sec = sectionRef.current;
+      if (!sec) return;
+      if (e.ctrlKey) return;
+
+      // Skip if focus is inside an open modal
+      const target = e.target as HTMLElement | null;
+      if (target?.closest('[role="dialog"]')) return;
+
+      const rect = sec.getBoundingClientRect();
+      const isPinned = rect.top <= 4 && rect.bottom >= window.innerHeight - 4;
+      if (!isPinned) return;
+
+      const dy =
+        e.deltaMode === 1
+          ? e.deltaY * 32
+          : e.deltaMode === 2
+          ? e.deltaY * window.innerHeight
+          : e.deltaY;
+      const absDy = Math.abs(dy);
+      if (absDy < 2) return;
+
+      const dir: 1 | -1 = dy > 0 ? 1 : -1;
+      const curIdx = activeIndexRef.current;
+
+      // Release cleanly at first/last item so page scrolls naturally into neighboring sections
+      if ((dir < 0 && curIdx <= 0) || (dir > 0 && curIdx >= totalItems - 1)) {
+        wheelAccum = 0;
+        lockedDir = 0;
+        return;
+      }
+
+      e.preventDefault();
+
+      const now = performance.now();
+
+      // Instant response when reversing scroll direction
+      if (dir !== lockedDir) {
+        lockedDir = dir;
+        lockUntil = 0;
+        wheelAccum = 0;
+      }
+
+      if (now < lockUntil) {
+        // Allow intentional fast second wheel click while absorbing decaying trackpad inertia tail
+        const isFreshIntentionalBurst = absDy > prevAbsDy * 1.55 + 26 && now - stepAt > 150;
+        prevAbsDy = absDy;
+        if (!isFreshIntentionalBurst) {
+          return;
+        }
+      }
+      prevAbsDy = absDy;
+
+      wheelAccum += dy;
+      if (Math.abs(wheelAccum) >= 24) {
+        wheelAccum = 0;
+        stepAt = now;
+        lockUntil = now + 350;
+        goToProjectIndex(curIdx + dir, dir, true);
+      }
+    };
+
+    window.addEventListener('wheel', onWheel, { passive: false });
+    return () => {
+      window.removeEventListener('wheel', onWheel);
+      if (idleSnapTimerRef.current) window.clearTimeout(idleSnapTimerRef.current);
+    };
+  }, [prefersReducedMotion, totalItems, goToProjectIndex]);
 
   // Sync sequence immediately when category filter, AI images, or reduced-motion changes
   useEffect(() => {
-    computeSequence(scrollYProgress.get());
-  }, [computeSequence, scrollYProgress]);
+    const idx = Math.min(activeIndexRef.current, Math.max(0, totalItems - 1));
+    activeIndexRef.current = idx;
+    syncSequenceToIndex(idx, stepDirectionRef.current);
+  }, [filteredProjects, totalItems, syncSequenceToIndex]);
 
-  // Gently keep active item visible inside the left rail's own scroll container (without scrolling window)
+  // Gently keep active item visible inside the left rail's own scroll container
   useEffect(() => {
     const listEl = projectListRef.current;
     if (!listEl) return;
@@ -237,54 +303,48 @@ export const ProjectsGallery: React.FC<ProjectsGalleryProps> = ({
     }
   }, [safeIndex, selectedCategory]);
 
-  // Bake 3D studio renders for any showcase projects without a static 3D JPG
+  // Pre-warm 3D studio renders for active & nearby showcase projects so console preview never flashes blank
   useEffect(() => {
-    const active = filteredProjects[safeIndex];
-    if (!active || active.imageUrl || aiImages[active.student.id]) return;
+    const unsubs: Array<() => void> = [];
+    const offsets = [0, 1, -1, 2];
 
-    const cached =
-      getCached3DProjectImage(active.id) ?? request3DProjectImage(active.id, true);
-    if (cached) {
-      setRendered3DImages((prev) =>
-        prev[active.id] === cached.dataUrl ? prev : { ...prev, [active.id]: cached.dataUrl }
-      );
-      return;
-    }
+    offsets.forEach((offset, order) => {
+      const p = filteredProjects[safeIndex + offset];
+      if (!p || p.imageUrl || aiImages[p.student.id]) return;
 
-    const unsub = subscribe3DProjectImage(active.id, (render) => {
-      setRendered3DImages((prev) =>
-        prev[active.id] === render.dataUrl ? prev : { ...prev, [active.id]: render.dataUrl }
-      );
+      const cached =
+        getCached3DProjectImage(p.id) ??
+        (order === 0 ? request3DProjectImage(p.id, true) : null);
+
+      if (cached) {
+        setRendered3DImages((prev) =>
+          prev[p.id] === cached.dataUrl ? prev : { ...prev, [p.id]: cached.dataUrl }
+        );
+        return;
+      }
+
+      const unsub = subscribe3DProjectImage(p.id, (render) => {
+        setRendered3DImages((prev) =>
+          prev[p.id] === render.dataUrl ? prev : { ...prev, [p.id]: render.dataUrl }
+        );
+      });
+      unsubs.push(unsub);
     });
-    return unsub;
+
+    return () => {
+      unsubs.forEach((fn) => fn());
+    };
   }, [filteredProjects, safeIndex, aiImages]);
 
   const scrollToProjectIndex = (idx: number) => {
-    if (totalItems === 0) return;
-    const clampedIdx = Math.max(0, Math.min(totalItems - 1, idx));
-    setActiveIndex(clampedIdx);
-
-    if (prefersReducedMotion || !sectionRef.current) {
-      computeSequence(1);
-      return;
-    }
-
-    const introFraction = Math.min(0.11, 1 / (totalItems + 1.8));
-    const targetSpan = (clampedIdx + 0.48) / totalItems;
-    const targetProgress = introFraction + targetSpan * (1 - introFraction);
-
-    const rect = sectionRef.current.getBoundingClientRect();
-    const sectionTop = window.scrollY + rect.top;
-    const scrollable = Math.max(1, sectionRef.current.offsetHeight - window.innerHeight);
-
-    window.scrollTo({
-      top: sectionTop + scrollable * targetProgress,
-      behavior: 'smooth',
-    });
+    goToProjectIndex(idx, idx >= activeIndexRef.current ? 1 : -1, true);
   };
 
   const handleCategoryChange = (category: ShowcaseFilterCategory) => {
     setSelectedCategory(category);
+    activeIndexRef.current = 0;
+    stepNonceRef.current += 1;
+    stepDirectionRef.current = 1;
     setActiveIndex(0);
 
     const nextItems =
@@ -293,15 +353,15 @@ export const ProjectsGallery: React.FC<ProjectsGalleryProps> = ({
         : SHOWCASE_PROJECTS.filter((p) => p.category === category);
 
     if (nextItems.length > 0 && sectionRef.current && !prefersReducedMotion) {
-      const introFraction = Math.min(0.11, 1 / (nextItems.length + 1.8));
-      const targetProgress = introFraction + (0.45 / nextItems.length) * (1 - introFraction);
       const rect = sectionRef.current.getBoundingClientRect();
-      const sectionTop = window.scrollY + rect.top;
-      const scrollable = Math.max(1, sectionRef.current.offsetHeight - window.innerHeight);
       if (rect.top <= 40 && rect.bottom >= window.innerHeight * 0.5) {
+        const targetProgress = nextItems.length > 1 ? 0.5 / nextItems.length : 0.5;
+        const sectionTop = window.scrollY + rect.top;
+        const scrollable = Math.max(1, sectionRef.current.offsetHeight - window.innerHeight);
+        scrollSyncLockUntilRef.current = performance.now() + 140;
         window.scrollTo({
           top: sectionTop + scrollable * targetProgress,
-          behavior: 'smooth',
+          behavior: 'instant' as ScrollBehavior,
         });
       }
     }
@@ -312,11 +372,11 @@ export const ProjectsGallery: React.FC<ProjectsGalleryProps> = ({
     onSelectStudent(student);
   };
 
-  const vhPerProject = totalItems > 14 ? 42 : totalItems > 8 ? 58 : 82;
+  const vhPerProject = totalItems > 14 ? 34 : totalItems > 8 ? 48 : 68;
   const scrollTrackHeight =
     prefersReducedMotion || totalItems === 0
-      ? '115vh'
-      : `${Math.max(260, (totalItems + 1) * vhPerProject)}vh`;
+      ? '110vh'
+      : `${Math.max(220, (totalItems + 1) * vhPerProject)}vh`;
 
   const displayCounter =
     totalItems > 0
@@ -478,7 +538,7 @@ export const ProjectsGallery: React.FC<ProjectsGalleryProps> = ({
                     className="flex flex-col gap-1 max-h-[18vh] overflow-y-auto pr-1"
                   >
                     {filteredProjects.map((item, idx) => {
-                      const isSelected = idx === safeIndex && (panelVisible || prefersReducedMotion);
+                      const isSelected = idx === safeIndex;
                       return (
                         <button
                           key={item.id}
@@ -507,8 +567,8 @@ export const ProjectsGallery: React.FC<ProjectsGalleryProps> = ({
                 <div className="mt-3 flex items-center justify-between gap-2">
                   <button
                     type="button"
-                    onClick={() => scrollToProjectIndex(safeIndex - 1)}
-                    disabled={safeIndex === 0 && frameStage === 1}
+                    onClick={() => scrollToProjectIndex(Math.max(0, safeIndex - 1))}
+                    disabled={safeIndex === 0}
                     aria-label="Previous showcase project"
                     className="flex items-center gap-1 px-2.5 py-1 rounded-md bg-white/5 hover:bg-white/10 text-xs text-[#e2e8f0] hover:text-[#38bdf8] disabled:opacity-35 transition-colors cursor-pointer whitespace-nowrap"
                   >
@@ -516,16 +576,12 @@ export const ProjectsGallery: React.FC<ProjectsGalleryProps> = ({
                     Prev
                   </button>
                   <span className="font-mono-tabular text-[10px] tracking-wider text-[#94a3b8] uppercase hidden sm:inline">
-                    {FRAME_LABELS[frameStage].split('·')[0].trim()}
+                    {displayCounter}
                   </span>
                   <button
                     type="button"
-                    onClick={() =>
-                      scrollToProjectIndex(
-                        frameStage === 1 ? 0 : Math.min(totalItems - 1, safeIndex + 1)
-                      )
-                    }
-                    disabled={safeIndex === totalItems - 1 && frameStage >= 3}
+                    onClick={() => scrollToProjectIndex(Math.min(totalItems - 1, safeIndex + 1))}
+                    disabled={safeIndex === totalItems - 1}
                     aria-label="Next showcase project"
                     className="flex items-center gap-1 px-2.5 py-1 rounded-md bg-white/5 hover:bg-white/10 text-xs text-[#e2e8f0] hover:text-[#e5c158] disabled:opacity-35 transition-colors cursor-pointer whitespace-nowrap"
                   >
@@ -542,46 +598,13 @@ export const ProjectsGallery: React.FC<ProjectsGalleryProps> = ({
 
           {/* Right Floating Glassmorphic Project Information Panel */}
           <div className="lg:col-span-4 flex justify-end self-end lg:self-center pointer-events-auto">
-            <AnimatePresence mode="wait">
-              {!panelVisible && !prefersReducedMotion ? (
-                /* Frame 1 State: Compact Space Holder Briefing while central core & orbital rings take focus */
-                <motion.div
-                  key="frame-1-holder"
-                  initial={{ opacity: 0, y: 14 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -12 }}
-                  transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-                  className="w-full max-w-sm rounded-2xl bg-[#0e100f]/45 p-4 sm:p-5"
-                >
-                  <div className="flex items-center gap-2 text-[#e5c158] font-mono-tabular text-[11px] uppercase tracking-[0.18em] mb-1.5">
-                    <Layers className="w-3.5 h-3.5" />
-                    {FRAME_LABELS[1]}
-                  </div>
-                  <h3 className="font-display text-lg sm:text-xl font-bold text-white mb-1.5">
-                    Crystalline Artifact Standby
-                  </h3>
-                  <p className="text-xs sm:text-sm text-[#cbd5e1] leading-relaxed mb-3">
-                    Scroll down to rotate the crystalline holder and project each{' '}
-                    {selectedCategory === 'All Projects' ? 'capstone' : selectedCategory.toLowerCase()}{' '}
-                    artifact from its glowing core.
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => scrollToProjectIndex(0)}
-                    className="px-4 py-2 rounded-lg bg-[#38bdf8]/16 text-[#38bdf8] hover:bg-[#38bdf8] hover:text-[#0e100f] font-semibold text-xs uppercase tracking-wider transition-colors cursor-pointer whitespace-nowrap"
-                  >
-                    Project First Artifact
-                  </button>
-                </motion.div>
-              ) : activeProject ? (
-                /* Frames 2–5 State: Floating Translucent Project Information Panel */
+            {activeProject ? (
+              <div className="w-full max-w-md rounded-2xl bg-[#0e100f]/48 p-4 sm:p-6">
                 <motion.article
                   key={activeProject.id}
-                  initial={prefersReducedMotion ? false : { opacity: 0, x: 18, scale: 0.98 }}
-                  animate={{ opacity: 1, x: 0, scale: 1 }}
-                  exit={prefersReducedMotion ? undefined : { opacity: 0, x: -12, scale: 0.98 }}
-                  transition={{ duration: 0.38, ease: [0.16, 1, 0.3, 1] }}
-                  className="w-full max-w-md rounded-2xl bg-[#0e100f]/48 p-4 sm:p-6"
+                  initial={prefersReducedMotion ? false : { opacity: 0, y: 10, scale: 0.985 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
                 >
                   {/* Category + Status */}
                   <div className="flex items-center justify-between gap-3 text-[11px] font-mono-tabular uppercase tracking-[0.16em] mb-2">
@@ -605,7 +628,6 @@ export const ProjectsGallery: React.FC<ProjectsGalleryProps> = ({
                         <img
                           src={activeMediaSrc}
                           alt={activeProject.name}
-                          loading="lazy"
                           decoding="async"
                           referrerPolicy="no-referrer"
                           className="w-full h-full object-cover brightness-[1.3] contrast-[1.05]"
@@ -677,14 +699,16 @@ export const ProjectsGallery: React.FC<ProjectsGalleryProps> = ({
                     </button>
                   </div>
                 </motion.article>
-              ) : null}
-            </AnimatePresence>
+              </div>
+            ) : null}
           </div>
         </div>
 
         {/* Bottom Subtle Showcase Progress Strip */}
         <footer className="relative z-10 max-w-[1400px] w-full mx-auto flex items-center justify-between gap-4 text-[11px] font-mono-tabular uppercase tracking-[0.16em] text-[#94a3b8] pointer-events-auto">
-          <span className="text-[#38bdf8]">{FRAME_LABELS[frameStage]}</span>
+          <span className="text-[#38bdf8]">
+            CAROUSEL {displayCounter} · POP-OUT EXHIBITION
+          </span>
           <div className="hidden sm:flex items-center gap-2 flex-1 max-w-xs">
             <div className="h-[2px] w-full bg-white/15 rounded-full overflow-hidden">
               <div
@@ -692,13 +716,13 @@ export const ProjectsGallery: React.FC<ProjectsGalleryProps> = ({
                 style={{
                   width:
                     totalItems > 0
-                      ? `${Math.max(10, ((safeIndex + (panelVisible ? 1 : 0.25)) / totalItems) * 100)}%`
+                      ? `${Math.max(6, ((safeIndex + 1) / totalItems) * 100)}%`
                       : '100%',
                 }}
               />
             </div>
           </div>
-          <span>Scroll to rotate exhibition</span>
+          <span>One scroll per project</span>
         </footer>
       </div>
     </section>

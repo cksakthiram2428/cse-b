@@ -52,7 +52,11 @@ export const LaunchScreen: React.FC<LaunchScreenProps> = ({
         transition={
           reducedMotion
             ? { duration: 0.35 }
-            : { duration: isClosing ? 0.6 : 1.9, delay: isOpen ? 0.15 : 0, ease: [0.4, 0, 0.2, 1] }
+            : {
+                duration: isClosing ? 1.15 : 1.9,
+                delay: isOpen ? 0.15 : isClosing ? 0.08 : 0,
+                ease: [0.4, 0, 0.2, 1],
+              }
         }
       />
 
@@ -77,9 +81,9 @@ export const LaunchScreen: React.FC<LaunchScreenProps> = ({
           reducedMotion
             ? { duration: 0.3 }
             : {
-                duration: isClosing ? 0.75 : 1.55,
-                delay: isOpen ? 0.16 : 0,
-                ease: [0.65, 0, 0.2, 1],
+                duration: isClosing ? 1.15 : 1.55,
+                delay: isOpen ? 0.16 : isClosing ? 0.14 : 0,
+                ease: [0.42, 0, 0.2, 1],
               }
         }
       >
@@ -96,7 +100,11 @@ export const LaunchScreen: React.FC<LaunchScreenProps> = ({
         transition={
           reducedMotion
             ? { duration: 0.3 }
-            : { duration: isClosing ? 0.7 : 1.6, ease: 'easeOut' }
+            : {
+                duration: isClosing ? 1.25 : 1.6,
+                delay: isClosing ? 0.12 : 0,
+                ease: [0.4, 0, 0.2, 1],
+              }
         }
       >
         <div className="stage-spotlight" />
@@ -130,14 +138,14 @@ export const LaunchScreen: React.FC<LaunchScreenProps> = ({
               ? { opacity: 1, y: 0, z: 0, rotateX: 0, scale: 1, filter: 'blur(0px)' }
               : reducedMotion
                 ? { opacity: 0 }
-                : { opacity: 0, y: -12, z: -64, rotateX: 8, scale: 0.94, filter: 'blur(4px)' }
+                : { opacity: 0, y: -6, z: -24, rotateX: 4, scale: 0.98, filter: 'blur(1px)' }
           }
           transition={
             reducedMotion
-              ? { duration: 0.25 }
+              ? { duration: 0.2 }
               : {
-                  duration: showLaunchCard ? 0.55 : 0.5,
-                  ease: [0.4, 0, 0.2, 1],
+                  duration: showLaunchCard ? 0.38 : 0.28,
+                  ease: [0.16, 1, 0.3, 1],
                 }
           }
           style={{ pointerEvents: showLaunchCard ? 'auto' : 'none' }}

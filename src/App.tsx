@@ -21,13 +21,14 @@ import './styles/curtain.css';
 
 const CURTAIN_OPEN_MS = 2500;
 const CURTAIN_HERO_SYNC_MS = 850;
-const CURTAIN_CLOSE_MS = 880;
+const CURTAIN_CLOSE_MS = 1480;
 const REDUCED_MOTION_MS = 380;
 
 export default function App() {
   const prefersReducedMotion = Boolean(useReducedMotion());
   const [curtainStage, setCurtainStage] = useState<CurtainStage>('closed');
   const [heroReady, setHeroReady] = useState(false);
+  const [siteResetKey, setSiteResetKey] = useState(0);
   const [soundEnabled, setSoundEnabled] = useState(true);
 
   const [rsvpOpen, setRsvpOpen] = useState(false);
@@ -79,7 +80,7 @@ export default function App() {
       document.documentElement.style.overflow = '';
       document.body.style.overflow = '';
     };
-  }, [curtainStage]);
+  }, [curtainStage, siteResetKey]);
 
   useEffect(() => {
     const path = window.location.pathname;
@@ -135,7 +136,6 @@ export default function App() {
     if (curtainStage !== 'opened') return;
 
     clearCurtainTimers();
-    window.scrollTo({ top: 0, behavior: 'auto' });
     if (soundEnabled) {
       playCurtainCloseSound();
     }
@@ -143,7 +143,13 @@ export default function App() {
 
     const duration = prefersReducedMotion ? REDUCED_MOTION_MS : CURTAIN_CLOSE_MS;
     openTimerRef.current = window.setTimeout(() => {
+      window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+      setRsvpOpen(false);
+      setActiveFeature(null);
+      setSelectedStudent(null);
+      setReopenCookieBanner(false);
       setHeroReady(false);
+      setSiteResetKey((prev) => prev + 1);
       setCurtainStage('closed');
       openTimerRef.current = null;
     }, duration);
@@ -204,6 +210,7 @@ export default function App() {
       />
 
       <div
+        key={siteResetKey}
         ref={siteContainerRef}
         aria-hidden={curtainStage !== 'opened'}
         className="min-h-screen bg-[#0e100f] text-[#fffce1] selection:bg-[#e5c158] selection:text-[#0e100f] relative overflow-x-clip"
@@ -226,7 +233,7 @@ export default function App() {
           <LayeredRevealCurtain layerIndex={1} ready={heroReady} className="border-t-0">
             <Hero
               ready={heroReady}
-              onOpenRsvp={() => setRsvpOpen(true)}
+              onReloadCurtain={handleReplayCurtain}
               onExploreProjects={() => {
                 const el = document.getElementById('projects');
                 el?.scrollIntoView({ behavior: 'smooth' });

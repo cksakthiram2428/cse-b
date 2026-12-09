@@ -3,7 +3,8 @@ import { motion } from 'motion/react';
 
 const PLEAT_WEIGHTS = [1.14, 0.92, 1.08, 0.9, 1.12, 0.95, 1.06, 0.91, 1.09, 0.96, 1.05];
 const CINEMATIC_EASE: [number, number, number, number] = [0.74, 0, 0.18, 1];
-const CLOSE_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
+const CLOSE_EASE: [number, number, number, number] = [0.58, 0, 0.22, 1];
+const FABRIC_CLOSE_EASE: [number, number, number, number] = [0.42, 0, 0.2, 1];
 
 interface CurtainProps {
   side: 'left' | 'right';
@@ -18,12 +19,17 @@ export const Curtain: React.FC<CurtainProps> = ({ side, isOpen, isClosing, reduc
   const pleatCount = PLEAT_WEIGHTS.length;
 
   const outerTransition = reducedMotion
-    ? { duration: 0.35, ease: 'easeOut' as const }
-    : {
-        duration: isClosing ? 0.88 : 2.5,
-        times: isOpen && !isClosing ? [0, 0.32, 0.72, 1] : undefined,
-        ease: isClosing ? CLOSE_EASE : CINEMATIC_EASE,
-      };
+    ? { duration: 0.38, ease: 'easeOut' as const }
+    : isClosing
+      ? {
+          duration: 1.45,
+          ease: CLOSE_EASE,
+        }
+      : {
+          duration: 2.5,
+          times: isOpen ? [0, 0.32, 0.72, 1] : undefined,
+          ease: CINEMATIC_EASE,
+        };
 
   const outerAnimate =
     reducedMotion || !isOpen
@@ -36,12 +42,17 @@ export const Curtain: React.FC<CurtainProps> = ({ side, isOpen, isClosing, reduc
         };
 
   const fabricTransition = reducedMotion
-    ? { duration: 0.25 }
-    : {
-        duration: isClosing ? 0.88 : 2.5,
-        times: [0, 0.32, 0.72, 1],
-        ease: isClosing ? CLOSE_EASE : CINEMATIC_EASE,
-      };
+    ? { duration: 0.32 }
+    : isClosing
+      ? {
+          duration: 1.42,
+          ease: FABRIC_CLOSE_EASE,
+        }
+      : {
+          duration: 2.5,
+          times: isOpen ? [0, 0.32, 0.72, 1] : undefined,
+          ease: CINEMATIC_EASE,
+        };
 
   const fabricAnimate =
     reducedMotion || !isOpen
@@ -63,7 +74,7 @@ export const Curtain: React.FC<CurtainProps> = ({ side, isOpen, isClosing, reduc
         className="curtain-trailing-shadow"
         initial={false}
         animate={{ opacity: isOpen ? 1 : 0 }}
-        transition={{ duration: reducedMotion ? 0.2 : 0.45 }}
+        transition={{ duration: reducedMotion ? 0.25 : isClosing ? 1.2 : 0.45, ease: 'easeInOut' }}
       />
 
       <motion.div
@@ -87,7 +98,11 @@ export const Curtain: React.FC<CurtainProps> = ({ side, isOpen, isClosing, reduc
 
           const pleatTransition =
             reducedMotion || !isOpen
-              ? { duration: isClosing ? 0.75 : 0.25, ease: CLOSE_EASE }
+              ? {
+                  duration: reducedMotion ? 0.3 : isClosing ? 1.32 : 0.25,
+                  delay: !reducedMotion && isClosing ? leadingOffset * 0.018 : 0,
+                  ease: CLOSE_EASE,
+                }
               : {
                   duration: 2.18,
                   delay: leadingOffset * 0.026,

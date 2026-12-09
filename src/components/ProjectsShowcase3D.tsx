@@ -10,7 +10,10 @@ import {
 
 export interface ShowcaseSequenceState {
   scrollProgress: number;
-  frameStage: 1 | 2 | 3 | 4;
+  activeIndex: number;
+  totalItems: number;
+  stepNonce: number;
+  stepDirection: 1 | -1;
   openAmount: number;
   revealAmount: number;
   holderRotY: number;
@@ -526,19 +529,18 @@ export const ProjectsShowcase3D: React.FC<ProjectsShowcase3DProps> = ({
     const coreCage = new THREE.LineSegments(coreCageEdges, coreCageMat);
     coreGroup.add(coreCage);
 
-    // Articulated Crystalline Glass Facets (8 hinged petals: 4 upper + 4 lower)
+    // Articulated Crystalline Glass Facets (single-pass reflective glass for 60fps scroll smoothness)
     const crystalGlassMat = new THREE.MeshPhysicalMaterial({
       color: 0x9bd7ff,
-      metalness: 0.06,
+      metalness: 0.1,
       roughness: 0.08,
-      transmission: isSoftwareGl ? 0 : 0.88,
       transparent: true,
-      opacity: isSoftwareGl ? 0.34 : 0.92,
+      opacity: 0.34,
       depthWrite: false,
-      ior: 1.54,
-      thickness: 0.75,
+      envMapIntensity: 1.75,
       clearcoat: 1.0,
-      clearcoatRoughness: 0.08,
+      clearcoatRoughness: 0.06,
+      iridescence: 0.32,
       side: THREE.DoubleSide,
     });
 
@@ -596,16 +598,23 @@ export const ProjectsShowcase3D: React.FC<ProjectsShowcase3DProps> = ({
       }
     }
 
-    // 5. Dynamic Holographic Project Image Frame emerging from inside the Crystalline Holder
+    // 5. Dynamic Carousel Project Projection emerging from the Crystalline Core
     const projectionGroup = new THREE.Group();
     projectionGroup.position.set(0, 0.18, 0);
     stageGroup.add(projectionGroup);
 
+    const outgoingGroup = new THREE.Group();
+    outgoingGroup.position.set(0, 0.18, 2.28);
+    outgoingGroup.visible = false;
+    stageGroup.add(outgoingGroup);
+
     const textureLoader = new THREE.TextureLoader();
     const textureCache = new Map<string, THREE.Texture>();
     const renderUnsubs: Array<() => void> = [];
-    const fallbackTex = createFallbackTexture('PROJECT SHOWCASE', 'SPACE EXHIBITION', 'STANDBY', '00');
+    const preloadTimers: number[] = [];
+    const fallbackTex = createFallbackTexture('PROJECT SHOWCASE', 'SPACE EXHIBITION', 'READY', '01');
     let currentLoadedKey = '';
+    let activeTextureRef: THREE.Texture = fallbackTex;
 
     const createLabeledImageTexture = (
       source: HTMLImageElement | HTMLCanvasElement,
@@ -614,8 +623,8 @@ export const ProjectsShowcase3D: React.FC<ProjectsShowcase3DProps> = ({
       status: string,
       indexLabel: string
     ): THREE.CanvasTexture => {
-      const targetW = 1024;
-      const targetH = 640;
+      const targetW = 896;
+      const targetH = 560;
       const canvas = document.createElement('canvas');
       canvas.width = targetW;
       canvas.height = targetH;
@@ -646,18 +655,15 @@ export const ProjectsShowcase3D: React.FC<ProjectsShowcase3DProps> = ({
           }
         }
 
-        ctx.save();
-        ctx.filter = 'brightness(1.38) contrast(1.06) saturate(1.08)';
         ctx.drawImage(source, drawX, drawY, drawW, drawH);
-        ctx.restore();
 
-        // Subtle top-only gradient scrim so overlaid top-middle uppercase title stays crisp while artwork shines
-        const topScrim = ctx.createLinearGradient(0, 0, 0, 240);
-        topScrim.addColorStop(0, 'rgba(10, 12, 14, 0.84)');
-        topScrim.addColorStop(0.58, 'rgba(10, 12, 14, 0.42)');
-        topScrim.addColorStop(1, 'rgba(10, 12, 14, 0)');
+        // Top-only subtle gradient scrim for crisp top-middle uppercase label readability
+        const topScrim = ctx.createLinearGradient(0, 0, 0, 200);
+        topScrim.addColorStop(0, 'rgba(8, 10, 12, 0.78)');
+        topScrim.addColorStop(0.55, 'rgba(8, 10, 12, 0.36)');
+        topScrim.addColorStop(1, 'rgba(8, 10, 12, 0)');
         ctx.fillStyle = topScrim;
-        ctx.fillRect(0, 0, targetW, 240);
+        ctx.fillRect(0, 0, targetW, 200);
 
         const accent =
           category === 'Hardware'
@@ -668,25 +674,23 @@ export const ProjectsShowcase3D: React.FC<ProjectsShowcase3DProps> = ({
 
         ctx.textAlign = 'center';
 
-        // Top-middle index + category + status eyebrow (ALL UPPERCASE)
         ctx.fillStyle = accent;
-        ctx.font = '600 20px monospace';
+        ctx.font = '600 17px monospace';
         ctx.fillText(
           `${indexLabel}  ·  ${category.toUpperCase()}  ·  ${status.toUpperCase()}`,
           targetW * 0.5,
-          48
+          42
         );
 
-        // Project name centered at top middle in ALL UPPERCASE
-        ctx.fillStyle = '#ffffff';
-        ctx.font = '700 38px sans-serif';
-        ctx.shadowColor = 'rgba(0, 0, 0, 0.88)';
-        ctx.shadowBlur = 12;
-        const lines = wrapTextLines(ctx, title.toUpperCase(), 900, 2);
+        ctx.font = '700 33px sans-serif';
+        const lines = wrapTextLines(ctx, title.toUpperCase(), 790, 2);
         lines.forEach((line, idx) => {
-          ctx.fillText(line, targetW * 0.5, 96 + idx * 46);
+          const yPos = 84 + idx * 40;
+          ctx.fillStyle = 'rgba(0, 0, 0, 0.72)';
+          ctx.fillText(line, targetW * 0.5 + 1.5, yPos + 1.5);
+          ctx.fillStyle = '#ffffff';
+          ctx.fillText(line, targetW * 0.5, yPos);
         });
-        ctx.shadowBlur = 0;
         ctx.textAlign = 'left';
       }
 
@@ -747,6 +751,7 @@ export const ProjectsShowcase3D: React.FC<ProjectsShowcase3DProps> = ({
             textureCache.set(cacheKey, compositeTex);
             placeholder.dispose();
             if (currentLoadedKey === cacheKey) {
+              activeTextureRef = compositeTex;
               projMat.uniforms.uMap.value = compositeTex;
             }
           } catch {
@@ -760,6 +765,7 @@ export const ProjectsShowcase3D: React.FC<ProjectsShowcase3DProps> = ({
                 textureCache.set(cacheKey, loadedTex);
                 placeholder.dispose();
                 if (currentLoadedKey === cacheKey) {
+                  activeTextureRef = loadedTex;
                   projMat.uniforms.uMap.value = loadedTex;
                 }
               },
@@ -789,6 +795,7 @@ export const ProjectsShowcase3D: React.FC<ProjectsShowcase3DProps> = ({
             prevTex.dispose();
           }
           if (currentLoadedKey === cacheKey) {
+            activeTextureRef = compositeTex;
             projMat.uniforms.uMap.value = compositeTex;
           }
         });
@@ -798,65 +805,76 @@ export const ProjectsShowcase3D: React.FC<ProjectsShowcase3DProps> = ({
       return placeholder;
     };
 
-    // Preload initial category textures gracefully
+    // Stagger background preloading so frame rate stays locked at 60fps on mount
     projectsRef.current.forEach((p, idx) => {
       const targetUrl = aiImagesRef.current[p.student.id] || p.imageUrl;
-      loadOrGetTexture(p.id, targetUrl, p.name, p.category, p.status, p.indexLabel, idx === 0);
+      if (idx <= 2) {
+        loadOrGetTexture(p.id, targetUrl, p.name, p.category, p.status, p.indexLabel, idx === 0);
+      } else {
+        const tId = window.setTimeout(() => {
+          loadOrGetTexture(p.id, targetUrl, p.name, p.category, p.status, p.indexLabel, false);
+        }, 45 * idx);
+        preloadTimers.push(tId);
+      }
     });
 
     const projWidth = 2.48;
     const projHeight = 1.55;
     const projGeo = new THREE.PlaneGeometry(projWidth, projHeight);
-    const projMat = new THREE.ShaderMaterial({
-      transparent: true,
-      depthWrite: false,
-      side: THREE.DoubleSide,
-      uniforms: {
-        uMap: { value: fallbackTex },
-        uOpacity: { value: 0.0 },
-        uTime: { value: 0.0 },
-      },
-      vertexShader: `
-        varying vec2 vUv;
-        void main() {
-          vUv = uv;
-          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-        }
-      `,
-      fragmentShader: `
-        uniform sampler2D uMap;
-        uniform float uOpacity;
-        uniform float uTime;
-        varying vec2 vUv;
+    const createCarouselCardMaterial = () =>
+      new THREE.ShaderMaterial({
+        transparent: true,
+        depthWrite: false,
+        side: THREE.DoubleSide,
+        uniforms: {
+          uMap: { value: fallbackTex },
+          uOpacity: { value: 0.0 },
+          uTime: { value: 0.0 },
+        },
+        vertexShader: `
+          varying vec2 vUv;
+          void main() {
+            vUv = uv;
+            gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+          }
+        `,
+        fragmentShader: `
+          uniform sampler2D uMap;
+          uniform float uOpacity;
+          uniform float uTime;
+          varying vec2 vUv;
 
-        void main() {
-          if (uOpacity <= 0.01) discard;
+          void main() {
+            if (uOpacity <= 0.01) discard;
 
-          vec4 tex = texture2D(uMap, vUv);
+            vec4 tex = texture2D(uMap, vUv);
 
-          // Crisp holographic bezel border inside UV bounds
-          float edgeX = min(vUv.x, 1.0 - vUv.x);
-          float edgeY = min(vUv.y, 1.0 - vUv.y);
-          float edge = min(edgeX, edgeY);
+            float scan = 0.98 + 0.02 * sin(vUv.y * 90.0 - uTime * 3.0);
+            // GPU luminance lift so 3D artwork shines brightly with crisp white typography
+            vec3 lifted = pow(max(tex.rgb, vec3(0.001)), vec3(0.88)) * 1.28;
+            vec3 finalCol = clamp(lifted * scan, 0.0, 1.0);
 
-          float scan = 0.97 + 0.03 * sin(vUv.y * 95.0 - uTime * 3.5);
-          vec3 finalCol = tex.rgb * 1.18 * scan;
+            vec2 corner = max(abs(vUv - 0.5) - vec2(0.47), 0.0);
+            float cornerDist = length(corner);
+            float cornerMask = 1.0 - smoothstep(0.02, 0.032, cornerDist);
 
-          // Soft corner crop without bezel border
-          vec2 corner = max(abs(vUv - 0.5) - vec2(0.47), 0.0);
-          float cornerDist = length(corner);
-          float cornerMask = 1.0 - smoothstep(0.02, 0.032, cornerDist);
+            float alphaOut = uOpacity * min(max(tex.a, 0.96), 0.99) * cornerMask;
+            gl_FragColor = vec4(finalCol, alphaOut);
+          }
+        `,
+      });
 
-          float alphaOut = uOpacity * min(max(tex.a, 0.96), 0.99) * cornerMask;
-          gl_FragColor = vec4(finalCol, alphaOut);
-        }
-      `,
-    });
+    const projMat = createCarouselCardMaterial();
     const projMesh = new THREE.Mesh(projGeo, projMat);
     projMesh.renderOrder = 6;
     projectionGroup.add(projMesh);
 
-    // Glowing outer border around projected image
+    const outgoingMat = createCarouselCardMaterial();
+    const outgoingMesh = new THREE.Mesh(projGeo, outgoingMat);
+    outgoingMesh.renderOrder = 5;
+    outgoingGroup.add(outgoingMesh);
+
+    // Glowing outer border placeholder (kept invisible per border-less styling)
     const frameBorderGeo = new THREE.EdgesGeometry(new THREE.PlaneGeometry(projWidth + 0.06, projHeight + 0.06));
     const frameBorderMat = new THREE.LineBasicMaterial({
       color: 0xe5c158,
@@ -864,8 +882,7 @@ export const ProjectsShowcase3D: React.FC<ProjectsShowcase3DProps> = ({
       opacity: 0,
     });
     const frameBorder = new THREE.LineSegments(frameBorderGeo, frameBorderMat);
-    frameBorder.position.z = 0.01;
-    frameBorder.renderOrder = 7;
+    frameBorder.visible = false;
     projectionGroup.add(frameBorder);
 
     // Holographic projector rays connecting core (0,0,0) to emerging image corners
@@ -882,20 +899,25 @@ export const ProjectsShowcase3D: React.FC<ProjectsShowcase3DProps> = ({
     projectionRays.renderOrder = 5;
     stageGroup.add(projectionRays);
 
-    const updateBeamVertices = (targetZ: number, targetScale: number, stageOffsetX: number) => {
+    const updateBeamVertices = (
+      targetX: number,
+      targetY: number,
+      targetZ: number,
+      targetScale: number
+    ) => {
       const hw = (projWidth * 0.5) * targetScale;
       const hh = (projHeight * 0.5) * targetScale;
       const originY = 0.18;
       const corners = [
-        [-hw, originY + hh, targetZ],
-        [hw, originY + hh, targetZ],
-        [hw, originY - hh, targetZ],
-        [-hw, originY - hh, targetZ],
+        [targetX - hw, targetY + hh, targetZ],
+        [targetX + hw, targetY + hh, targetZ],
+        [targetX + hw, targetY - hh, targetZ],
+        [targetX - hw, targetY - hh, targetZ],
       ];
       const arr = beamGeo.attributes.position.array as Float32Array;
       for (let i = 0; i < 4; i++) {
         const idx = i * 6;
-        arr[idx] = stageOffsetX * 0.0;
+        arr[idx] = 0;
         arr[idx + 1] = originY;
         arr[idx + 2] = 0;
         arr[idx + 3] = corners[i][0];
@@ -949,11 +971,14 @@ export const ProjectsShowcase3D: React.FC<ProjectsShowcase3DProps> = ({
     };
     window.addEventListener('resize', onResize);
 
-    // Smoothed animation state
-    let smoothedOpen = 0;
-    let smoothedReveal = 0;
+    // Smoothed carousel pop-out & damping state
+    let smoothedOpen = 0.85;
     let smoothedHolderRotY = 0;
     let smoothedStageX = 0;
+    let lastStepNonce = -1;
+    let popProgress = 1;
+    let activeDir: 1 | -1 = 1;
+    let hasOutgoing = false;
     let frameId = 0;
     const clock = new THREE.Clock();
 
@@ -986,45 +1011,67 @@ export const ProjectsShowcase3D: React.FC<ProjectsShowcase3DProps> = ({
       frameId = 0;
       if (contextLost || !isSectionVisible) return;
 
-      const delta = Math.min(clock.getDelta(), 0.1);
+      const delta = Math.min(clock.getDelta(), 0.05);
       const elapsed = clock.getElapsedTime();
       const seq = sequenceRef.current;
 
-      // Smooth exponential damping
-      smoothedOpen = THREE.MathUtils.damp(smoothedOpen, seq.openAmount, 6.2, delta);
-      smoothedReveal = THREE.MathUtils.damp(smoothedReveal, seq.revealAmount, 7.0, delta);
-      smoothedHolderRotY = THREE.MathUtils.damp(smoothedHolderRotY, seq.holderRotY, 5.5, delta);
-
-      // Gently shift stage slightly left on desktop when right info panel is open so both breathe cleanly
-      const isWideScreen = (container.clientWidth || window.innerWidth) >= 1024;
-      const targetStageX = isWideScreen && smoothedReveal > 0.15 ? -0.35 * smoothedReveal : 0;
-      smoothedStageX = THREE.MathUtils.damp(smoothedStageX, targetStageX, 5.0, delta);
-      stageGroup.position.x = smoothedStageX;
-
-      // Sync projected texture if active project or custom image changed
+      // Detect discrete step or active image switch to trigger smooth carousel pop-out from the middle
       const activeTexKey = seq.activeImageUrl
         ? `${seq.activeProjectId}:${seq.activeImageUrl}`
         : seq.activeProjectId;
-      if (activeTexKey && activeTexKey !== currentLoadedKey) {
-        currentLoadedKey = activeTexKey;
-        projMat.uniforms.uMap.value = loadOrGetTexture(
-          seq.activeProjectId,
-          seq.activeImageUrl,
-          seq.activeTitle,
-          seq.activeCategory,
-          seq.activeStatus,
-          seq.activeIndexLabel,
-          true
-        );
+
+      if (seq.stepNonce !== lastStepNonce || (activeTexKey && activeTexKey !== currentLoadedKey)) {
+        const hadPrev = Boolean(currentLoadedKey);
+        if (hadPrev && activeTexKey !== currentLoadedKey) {
+          outgoingMat.uniforms.uMap.value = activeTextureRef;
+          hasOutgoing = true;
+        }
+        activeDir = seq.stepDirection || 1;
+        lastStepNonce = seq.stepNonce;
+        popProgress = prefersReducedMotion ? 1 : 0;
+
+        if (activeTexKey && activeTexKey !== currentLoadedKey) {
+          currentLoadedKey = activeTexKey;
+          const nextTex = loadOrGetTexture(
+            seq.activeProjectId,
+            seq.activeImageUrl,
+            seq.activeTitle,
+            seq.activeCategory,
+            seq.activeStatus,
+            seq.activeIndexLabel,
+            true
+          );
+          activeTextureRef = nextTex;
+          projMat.uniforms.uMap.value = nextTex;
+        }
       }
 
-      // Holder idle float + scroll-driven multi-axis rotation
-      const floatY = prefersReducedMotion ? 0 : Math.sin(elapsed * 1.25) * 0.08;
-      holderGroup.position.y = 0.18 + floatY;
-      holderGroup.rotation.y = smoothedHolderRotY + (prefersReducedMotion ? 0 : elapsed * 0.12) + pointerX * 0.14;
-      holderGroup.rotation.x = -pointerY * 0.09 + Math.sin(smoothedOpen * Math.PI) * 0.14;
+      if (popProgress < 1) {
+        popProgress = Math.min(1, popProgress + delta / 0.46);
+      }
 
-      // Articulate the 8 crystalline facets radially & tilt outward as openAmount -> 1
+      // Exponential ease-out + delicate mid-pop bloom curve
+      const popEase = 1 - Math.pow(1 - popProgress, 3.6);
+      const midPulse = Math.sin(popProgress * Math.PI);
+
+      // Smooth exponential damping for holder rotation and stage positioning
+      const targetOpen = seq.openAmount + midPulse * 0.22;
+      smoothedOpen = THREE.MathUtils.damp(smoothedOpen, targetOpen, 8.0, delta);
+      smoothedHolderRotY = THREE.MathUtils.damp(smoothedHolderRotY, seq.holderRotY, 7.2, delta);
+
+      const isWideScreen = (container.clientWidth || window.innerWidth) >= 1024;
+      const targetStageX = isWideScreen ? -0.35 : 0;
+      smoothedStageX = THREE.MathUtils.damp(smoothedStageX, targetStageX, 6.5, delta);
+      stageGroup.position.x = smoothedStageX;
+
+      // Holder idle float + scroll-driven multi-axis rotation
+      const floatY = prefersReducedMotion ? 0 : Math.sin(elapsed * 1.25) * 0.07;
+      holderGroup.position.y = 0.18 + floatY;
+      holderGroup.rotation.y =
+        smoothedHolderRotY + (prefersReducedMotion ? 0 : elapsed * 0.12) + pointerX * 0.14;
+      holderGroup.rotation.x = -pointerY * 0.09 + Math.sin(smoothedOpen * Math.PI * 0.65) * 0.12;
+
+      // Articulate the 8 crystalline facets radially & flare gracefully on carousel pop-out
       for (const petal of crystalPetals) {
         const radialSpread = smoothedOpen * 0.88;
         const verticalSpread = petal.tier * smoothedOpen * 0.34;
@@ -1038,24 +1085,25 @@ export const ProjectsShowcase3D: React.FC<ProjectsShowcase3DProps> = ({
         petal.pivot.rotation.z = -tiltOut;
       }
 
-      // Abstract core rotation & energy pulse
+      // Abstract core rotation & energy burst on pop-out
       coreGroup.rotation.y = -elapsed * 0.65;
       coreGroup.rotation.x = elapsed * 0.32;
-      const coreScale = THREE.MathUtils.lerp(1.0, 0.68, smoothedReveal);
+      const coreScale = THREE.MathUtils.lerp(0.95, 0.72, popEase) + midPulse * 0.18;
       coreGroup.scale.setScalar(coreScale);
       coreShaderMat.uniforms.uTime.value = elapsed;
-      coreShaderMat.uniforms.uPulse.value = THREE.MathUtils.lerp(1.15, 0.72, smoothedReveal);
-      coreGlowLight.intensity = 1.6 + Math.sin(elapsed * 2.5) * 0.35 + smoothedReveal * 0.7;
+      coreShaderMat.uniforms.uPulse.value = 0.82 + midPulse * 0.65;
+      coreGlowLight.intensity = 1.9 + Math.sin(elapsed * 2.5) * 0.3 + midPulse * 1.1;
 
       // Golden & electric-blue orbital rings animation
       orbitGroup.position.y = 0.18 + floatY * 0.6;
       if (!prefersReducedMotion) {
-        outerGoldOrbit.rotation.z = elapsed * 0.28 + smoothedHolderRotY * 0.4;
-        midBlueOrbit.rotation.z = -elapsed * 0.38 - smoothedHolderRotY * 0.55;
+        outerGoldOrbit.rotation.z = elapsed * 0.28 + smoothedHolderRotY * 0.35;
+        midBlueOrbit.rotation.z = -elapsed * 0.38 - smoothedHolderRotY * 0.5;
         innerVioletOrbit.rotation.y = elapsed * 0.52;
 
         orbitalNodes.forEach((node, idx) => {
-          const angle = elapsed * (idx % 2 === 0 ? 0.55 : -0.45) + (idx / orbitalNodes.length) * Math.PI * 2;
+          const angle =
+            elapsed * (idx % 2 === 0 ? 0.55 : -0.45) + (idx / orbitalNodes.length) * Math.PI * 2;
           const radius = idx % 2 === 0 ? 2.38 : 1.96;
           node.position.set(
             Math.cos(angle) * radius,
@@ -1065,29 +1113,52 @@ export const ProjectsShowcase3D: React.FC<ProjectsShowcase3DProps> = ({
           node.rotation.y += delta * 1.8;
         });
 
-        starMesh.rotation.y = elapsed * 0.018 + smoothedHolderRotY * 0.08;
+        starMesh.rotation.y = elapsed * 0.018 + smoothedHolderRotY * 0.06;
       }
 
       // Platform shader uniforms
       holoDiscMat.uniforms.uTime.value = elapsed;
-      holoDiscMat.uniforms.uEnergy.value = 0.4 + smoothedReveal * 0.6;
+      holoDiscMat.uniforms.uEnergy.value = 0.7 + midPulse * 0.3;
       beamConeMat.uniforms.uTime.value = elapsed;
 
-      // Project holographic card emergence (Frame 2 -> Frame 3 -> Frame 4 retraction)
-      const projZ = THREE.MathUtils.lerp(0.0, 2.25, smoothedReveal);
-      const projScale = THREE.MathUtils.lerp(0.12, 1.0, smoothedReveal);
-      projectionGroup.position.set(0, 0.18 + floatY * 0.45, projZ);
+      // Active Carousel Card: pops smoothly straight out from the glowing middle core
+      const projZ = THREE.MathUtils.lerp(0.06, 2.28, popEase);
+      const projScale = THREE.MathUtils.lerp(0.18, 1.0, popEase) + midPulse * 0.038;
+      const projX = THREE.MathUtils.lerp(activeDir * 0.22, 0, popEase);
+      const projY = 0.18 + floatY * 0.45;
+      projectionGroup.position.set(projX, projY, projZ);
       projectionGroup.scale.setScalar(projScale);
-      projectionGroup.rotation.y = pointerX * 0.07;
+      projectionGroup.rotation.y =
+        THREE.MathUtils.lerp(activeDir * 0.36, 0, popEase) + pointerX * 0.07;
       projectionGroup.rotation.x = -pointerY * 0.05;
-      projectionGroup.visible = smoothedReveal > 0.015;
+      projectionGroup.visible = true;
 
-      projMat.uniforms.uOpacity.value = Math.min(1, smoothedReveal * 1.25);
+      projMat.uniforms.uOpacity.value = Math.min(1, popProgress * 2.8);
       projMat.uniforms.uTime.value = elapsed;
-      frameBorder.visible = false;
-      frameBorderMat.opacity = 0;
-      beamMat.opacity = Math.sin(Math.min(1, smoothedReveal) * Math.PI * 0.85) * 0.34;
-      updateBeamVertices(projZ, projScale, 0);
+
+      // Outgoing Carousel Card: glides smoothly sideways & recedes into depth so zero gap occurs
+      if (hasOutgoing && popProgress < 0.76) {
+        const outT = Math.min(1, popProgress / 0.76);
+        const outEase = 1 - Math.pow(1 - outT, 2.6);
+        outgoingGroup.visible = true;
+        outgoingGroup.position.set(
+          -activeDir * outEase * 2.05,
+          0.18 + floatY * 0.35 - outEase * 0.08,
+          THREE.MathUtils.lerp(2.28, 0.48, outEase)
+        );
+        outgoingGroup.scale.setScalar(THREE.MathUtils.lerp(1.0, 0.48, outEase));
+        outgoingGroup.rotation.y = -activeDir * outEase * 0.56 + pointerX * 0.04;
+        outgoingGroup.rotation.x = -pointerY * 0.04;
+        outgoingMat.uniforms.uOpacity.value = 1.0 - outEase;
+        outgoingMat.uniforms.uTime.value = elapsed;
+      } else {
+        outgoingGroup.visible = false;
+        outgoingMat.uniforms.uOpacity.value = 0;
+        if (popProgress >= 0.76) hasOutgoing = false;
+      }
+
+      beamMat.opacity = 0.22 + midPulse * 0.26;
+      updateBeamVertices(projX, projY, projZ, projScale);
 
       // Gentle camera parallax
       camera.position.x = THREE.MathUtils.damp(camera.position.x, pointerX * 0.25, 4, delta);
@@ -1116,6 +1187,7 @@ export const ProjectsShowcase3D: React.FC<ProjectsShowcase3DProps> = ({
       canvas.removeEventListener('webglcontextrestored', onContextRestored);
       cancelAnimationFrame(frameId);
       clearTimeout(frameId);
+      preloadTimers.forEach((id) => window.clearTimeout(id));
 
       renderUnsubs.forEach((unsub) => unsub());
       renderUnsubs.length = 0;
@@ -1156,6 +1228,7 @@ export const ProjectsShowcase3D: React.FC<ProjectsShowcase3DProps> = ({
       goldEdgeLineMat.dispose();
       projGeo.dispose();
       projMat.dispose();
+      outgoingMat.dispose();
       frameBorderGeo.dispose();
       frameBorderMat.dispose();
       beamGeo.dispose();

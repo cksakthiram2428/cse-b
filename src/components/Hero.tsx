@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ArrowRight, ArrowDownRight } from 'lucide-react';
+import { ArrowRight, RotateCcw } from 'lucide-react';
 import { Button, SegmentedControl } from 'glisse';
 import { CLASS_STUDENTS } from '../data/classData';
 import {
@@ -10,14 +10,15 @@ import { ProjectBlueprint } from './ProjectBlueprint';
 import { Student } from '../types';
 
 interface HeroProps {
-  onOpenRsvp: () => void;
+  onOpenRsvp?: () => void;
+  onReloadCurtain: () => void;
   onExploreProjects: () => void;
   onInspectFeatured?: (student: Student) => void;
   ready?: boolean;
 }
 
 export const Hero: React.FC<HeroProps> = ({
-  onOpenRsvp,
+  onReloadCurtain,
   onExploreProjects,
   onInspectFeatured,
   ready = true,
@@ -64,11 +65,11 @@ export const Hero: React.FC<HeroProps> = ({
               <Button
                 variant="glass"
                 size="lg"
-                onClick={onOpenRsvp}
+                onClick={onReloadCurtain}
                 className="text-xs uppercase tracking-[0.12em] font-semibold"
               >
-                Reserve Pass
-                <ArrowDownRight className="w-4 h-4" />
+                Reload Curtain
+                <RotateCcw className="w-4 h-4" />
               </Button>
             </div>
           </ParallaxDepthLayer>

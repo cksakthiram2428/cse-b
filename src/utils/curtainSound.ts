@@ -262,27 +262,28 @@ function playSynthCloseSound(): void {
     if (!ctx) return;
 
     const now = ctx.currentTime;
-    const noiseBuffer = createVelvetNoiseBuffer(ctx, 0.9);
+    const noiseBuffer = createVelvetNoiseBuffer(ctx, 1.5);
     const src = ctx.createBufferSource();
     src.buffer = noiseBuffer;
 
     const bandpass = ctx.createBiquadFilter();
     bandpass.type = 'bandpass';
     bandpass.Q.setValueAtTime(1.1, now);
-    bandpass.frequency.setValueAtTime(380, now);
-    bandpass.frequency.exponentialRampToValueAtTime(170, now + 0.82);
+    bandpass.frequency.setValueAtTime(410, now);
+    bandpass.frequency.exponentialRampToValueAtTime(155, now + 1.38);
 
     const gain = ctx.createGain();
     gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.linearRampToValueAtTime(0.18, now + 0.18);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.85);
+    gain.gain.linearRampToValueAtTime(0.18, now + 0.28);
+    gain.gain.linearRampToValueAtTime(0.15, now + 0.85);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.44);
 
     src.connect(bandpass);
     bandpass.connect(gain);
     gain.connect(ctx.destination);
 
     src.start(now);
-    src.stop(now + 0.88);
+    src.stop(now + 1.48);
   } catch {
     // Gracefully degrade if Web Audio API is unavailable
   }

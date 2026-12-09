@@ -396,7 +396,15 @@ function renderOne3DSync(projectId: string): Showcase3DRender | null {
   if (ctx) {
     ctx.drawImage(renderer.domElement, 0, 0, RENDER_WIDTH, RENDER_HEIGHT);
   }
-  const dataUrl = outputCanvas.toDataURL('image/png');
+  let dataUrl = '';
+  try {
+    dataUrl = outputCanvas.toDataURL('image/webp', 0.92);
+    if (!dataUrl.startsWith('data:image/webp')) {
+      dataUrl = outputCanvas.toDataURL('image/png');
+    }
+  } catch {
+    dataUrl = outputCanvas.toDataURL('image/png');
+  }
 
   scene.remove(sculpture);
   disposeGroupMeshes(sculpture);
@@ -415,7 +423,7 @@ function processQueue() {
       if (queue.length === 0) {
         disposeOffscreenStudio();
       }
-    }, 1200);
+    }, 2600);
     return;
   }
 
@@ -429,13 +437,13 @@ function processQueue() {
   }
 
   if (queue.length > 0) {
-    workerTimer = window.setTimeout(processQueue, 24);
+    workerTimer = window.setTimeout(processQueue, 42);
   } else {
     idleDisposeTimer = window.setTimeout(() => {
       if (queue.length === 0) {
         disposeOffscreenStudio();
       }
-    }, 1200);
+    }, 2600);
   }
 }
 
