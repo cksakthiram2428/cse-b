@@ -1,8 +1,13 @@
+export type ShowcaseCategory = 'Software' | 'Hardware' | 'Startup';
+
 export interface StudentProject {
   id: string;
   title: string;
   tagline: string;
   category: 'AI/ML' | 'Robotics' | 'Cloud/DevOps' | 'Quantum' | 'CyberSecurity' | 'BioTech';
+  showcaseCategory?: ShowcaseCategory;
+  status?: string;
+  teamMembers?: string[];
   description: string;
   technologies: string[];
   metrics: string;

@@ -24,12 +24,40 @@ const LayeredRevealContext = createContext<LayeredRevealContextValue | null>(nul
 
 export const useLayeredReveal = () => useContext(LayeredRevealContext);
 
-/* 1. Layered Text Reveal with Linear Colourful Light-Up Effect & Smooth Easing */
+/* Helper to render a line with at most ONE sparingly highlighted word in #E05336 */
+function renderLineContent(
+  line: string,
+  accentWord?: string,
+  accentColor?: string
+): React.ReactNode {
+  if (!accentWord) return line;
+  const idx = line.indexOf(accentWord);
+  if (idx === -1) return line;
+
+  const before = line.slice(0, idx);
+  const after = line.slice(idx + accentWord.length);
+  return (
+    <>
+      {before}
+      <span
+        className={accentColor ? undefined : 'text-[#E05336]'}
+        style={accentColor ? { color: accentColor } : undefined}
+      >
+        {accentWord}
+      </span>
+      {after}
+    </>
+  );
+}
+
+/* 1. Layered Text Reveal with Zero-Gradient Linear Ink Light-Up & Smooth Easing */
 interface LineByLineRevealProps {
   lines: string[];
   className?: string;
   lineClassName?: string;
   accentLineIndex?: number;
+  accentWord?: string;
+  accentColor?: string;
   as?: 'h1' | 'h2' | 'h3' | 'p' | 'div';
   immediate?: boolean;
   ready?: boolean;
@@ -40,6 +68,8 @@ export const LineByLineReveal: React.FC<LineByLineRevealProps> = ({
   className = '',
   lineClassName = '',
   accentLineIndex = -1,
+  accentWord,
+  accentColor,
   as = 'div',
   immediate = false,
   ready = true,
@@ -52,35 +82,24 @@ export const LineByLineReveal: React.FC<LineByLineRevealProps> = ({
     if (!root) return;
 
     const lineNodes = Array.from(root.querySelectorAll<HTMLElement>('.lightup-line'));
+    const inkNodes = Array.from(root.querySelectorAll<HTMLElement>('.lightup-ink'));
     if (lineNodes.length === 0) return;
 
     if (prefersReducedMotion) {
-      gsap.set(lineNodes, {
-        yPercent: 0,
-        opacity: 1,
-        clipPath: 'inset(0% 0% 0% 0%)',
-        backgroundPosition: '0% 0%',
-      });
+      gsap.set(lineNodes, { yPercent: 0, opacity: 1, clipPath: 'inset(0% 0% 0% 0%)' });
+      gsap.set(inkNodes, { clipPath: 'inset(0% 0% 0% 0%)' });
       return;
     }
 
     if (immediate && !ready) {
-      gsap.set(lineNodes, {
-        yPercent: 105,
-        opacity: 0,
-        clipPath: 'inset(100% 0% 0% 0%)',
-        backgroundPosition: '100% 0%',
-      });
+      gsap.set(lineNodes, { yPercent: 105, opacity: 0, clipPath: 'inset(100% 0% 0% 0%)' });
+      gsap.set(inkNodes, { clipPath: 'inset(0% 100% 0% 0%)' });
       return;
     }
 
     const ctx = gsap.context(() => {
-      gsap.set(lineNodes, {
-        yPercent: 105,
-        opacity: 0,
-        clipPath: 'inset(100% 0% 0% 0%)',
-        backgroundPosition: '100% 0%',
-      });
+      gsap.set(lineNodes, { yPercent: 105, opacity: 0, clipPath: 'inset(100% 0% 0% 0%)' });
+      gsap.set(inkNodes, { clipPath: 'inset(0% 100% 0% 0%)' });
 
       const playAnimation = () => {
         // Tier 1: Layered vertical mask reveal with exponential ease-out
@@ -93,10 +112,10 @@ export const LineByLineReveal: React.FC<LineByLineRevealProps> = ({
           ease: 'power4.out',
         });
 
-        // Tier 2: Linear colourful inside-text light-up sweep with silky deceleration
-        gsap.to(lineNodes, {
-          backgroundPosition: '0% 0%',
-          duration: 1.25,
+        // Tier 2: Zero-gradient linear solid-ink light-up sweep across the letterforms
+        gsap.to(inkNodes, {
+          clipPath: 'inset(0% 0% 0% 0%)',
+          duration: 1.15,
           delay: 0.1,
           stagger: 0.14,
           ease: 'power3.out',
@@ -116,23 +135,31 @@ export const LineByLineReveal: React.FC<LineByLineRevealProps> = ({
     }, root);
 
     return () => ctx.revert();
-  }, [lines.join('|'), prefersReducedMotion, immediate, ready]);
+  }, [lines.join('|'), accentWord, prefersReducedMotion, immediate, ready]);
 
   const HeadingTag = as;
 
   return (
     <HeadingTag ref={rootRef as React.Ref<never>} className={`parallax-title ${className}`}>
       {lines.map((line, index) => {
-        const isAccent = index === accentLineIndex;
+        const isAccentLine = index === accentLineIndex;
 
         return (
           <span key={index} className="block overflow-hidden py-0.5">
-            <span
-              className={`lightup-line block ${
-                isAccent ? 'colourful-lightup-gold italic' : 'colourful-lightup'
-              } ${lineClassName}`}
-            >
-              {line}
+            <span className={`lightup-line relative block ${lineClassName}`}>
+              {/* Base unlit mineral slate ink defines exact layout geometry */}
+              <span className="block text-[#59666D] [text-shadow:none] select-none">
+                {line}
+              </span>
+              {/* Foreground solid cotton paper ink (+ sparing single-word accent) */}
+              <span
+                aria-hidden="true"
+                className={`lightup-ink absolute inset-0 block ${
+                  isAccentLine && !accentWord ? 'text-[#E05336]' : 'text-[#F1EDE4]'
+                }`}
+              >
+                {renderLineContent(line, accentWord, accentColor)}
+              </span>
             </span>
           </span>
         );
@@ -141,12 +168,12 @@ export const LineByLineReveal: React.FC<LineByLineRevealProps> = ({
   );
 };
 
-/* 1b. Single-Block Layered & Linear Colourful Light-Up Text (for card & specimen headings) */
+/* 1b. Single-Block Layered & Zero-Gradient Linear Ink Light-Up Text */
 interface LinearLightTextProps {
   children: React.ReactNode;
   as?: 'h2' | 'h3' | 'h4' | 'p' | 'span' | 'div';
   className?: string;
-  gold?: boolean;
+  accent?: boolean;
   ready?: boolean;
 }
 
@@ -154,7 +181,7 @@ export const LinearLightText: React.FC<LinearLightTextProps> = ({
   children,
   as = 'h3',
   className = '',
-  gold = false,
+  accent = false,
   ready = true,
 }) => {
   const prefersReducedMotion = useReducedMotion();
@@ -164,32 +191,24 @@ export const LinearLightText: React.FC<LinearLightTextProps> = ({
     const root = rootRef.current;
     if (!root) return;
     const inner = root.querySelector<HTMLElement>('.lightup-inner');
-    if (!inner) return;
+    const ink = root.querySelector<HTMLElement>('.lightup-ink');
+    if (!inner || !ink) return;
 
     if (prefersReducedMotion) {
-      gsap.set(inner, {
-        yPercent: 0,
-        opacity: 1,
-        backgroundPosition: '0% 0%',
-      });
+      gsap.set(inner, { yPercent: 0, opacity: 1 });
+      gsap.set(ink, { clipPath: 'inset(0% 0% 0% 0%)' });
       return;
     }
 
     if (!ready) {
-      gsap.set(inner, {
-        yPercent: 45,
-        opacity: 0,
-        backgroundPosition: '100% 0%',
-      });
+      gsap.set(inner, { yPercent: 45, opacity: 0 });
+      gsap.set(ink, { clipPath: 'inset(0% 100% 0% 0%)' });
       return;
     }
 
     const ctx = gsap.context(() => {
-      gsap.set(inner, {
-        yPercent: 45,
-        opacity: 0,
-        backgroundPosition: '100% 0%',
-      });
+      gsap.set(inner, { yPercent: 45, opacity: 0 });
+      gsap.set(ink, { clipPath: 'inset(0% 100% 0% 0%)' });
 
       ScrollTrigger.create({
         trigger: root,
@@ -202,9 +221,9 @@ export const LinearLightText: React.FC<LinearLightTextProps> = ({
             duration: 0.75,
             ease: 'power4.out',
           });
-          gsap.to(inner, {
-            backgroundPosition: '0% 0%',
-            duration: 1.15,
+          gsap.to(ink, {
+            clipPath: 'inset(0% 0% 0% 0%)',
+            duration: 1.05,
             delay: 0.08,
             ease: 'power3.out',
           });
@@ -219,18 +238,22 @@ export const LinearLightText: React.FC<LinearLightTextProps> = ({
 
   return (
     <Tag ref={rootRef as React.Ref<never>} className={`block overflow-hidden ${className}`}>
-      <span
-        className={`lightup-inner block ${
-          gold ? 'colourful-lightup-gold' : 'colourful-lightup'
-        }`}
-      >
-        {children}
+      <span className="lightup-inner relative block">
+        <span className="block text-[#59666D] [text-shadow:none] select-none">{children}</span>
+        <span
+          aria-hidden="true"
+          className={`lightup-ink absolute inset-0 block ${
+            accent ? 'text-[#E05336]' : 'text-[#F1EDE4]'
+          }`}
+        >
+          {children}
+        </span>
       </span>
     </Tag>
   );
 };
 
-/* 2. Static Card Container (card animations kept disabled) */
+/* 2. Static Card Container (card hover/scale animations disabled) */
 interface ZoomCard3DProps {
   children: React.ReactNode;
   className?: string;

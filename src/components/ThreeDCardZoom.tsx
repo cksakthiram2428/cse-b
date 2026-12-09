@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { SegmentedControl } from 'glisse';
 import { CLASS_STUDENTS } from '../data/classData';
 import { Student } from '../types';
 import { ArrowUpRight } from 'lucide-react';
@@ -25,30 +26,19 @@ export const ThreeDCardZoom: React.FC<ThreeDCardZoomProps> = ({ onSelectStudent 
           className="text-[clamp(2rem,4vw,3.5rem)] font-bold leading-[1.06] tracking-[-0.025em] max-w-3xl"
         />
 
-        {/* Media Switch */}
-        <div className="layer-tag flex items-center gap-5 shrink-0">
-          <button
-            type="button"
-            onClick={() => setMediaMode('visual')}
-            className={`pb-1.5 text-xs uppercase tracking-[0.14em] font-medium transition-colors cursor-pointer border-b-2 ${
-              mediaMode === 'visual'
-                ? 'border-[#e5c158] text-[#e5c158] font-semibold'
-                : 'border-transparent text-[#e5e2d5] hover:text-white'
-            }`}
-          >
-            Visual Renders
-          </button>
-          <button
-            type="button"
-            onClick={() => setMediaMode('blueprint')}
-            className={`pb-1.5 text-xs uppercase tracking-[0.14em] font-medium transition-colors cursor-pointer border-b-2 ${
-              mediaMode === 'blueprint'
-                ? 'border-[#e5c158] text-[#e5c158] font-semibold'
-                : 'border-transparent text-[#e5e2d5] hover:text-white'
-            }`}
-          >
-            Architecture Blueprints
-          </button>
+        {/* Glisse Liquid Glass Media Switch */}
+        <div className="layer-tag shrink-0">
+          <SegmentedControl
+            aria-label="Featured systems display mode"
+            size="sm"
+            value={mediaMode}
+            onValueChange={(val) => setMediaMode(val as 'visual' | 'blueprint')}
+            style={{ '--lg-tab-width': '104px' } as React.CSSProperties}
+            items={[
+              { value: 'visual', label: 'Renders' },
+              { value: 'blueprint', label: 'Blueprints' },
+            ]}
+          />
         </div>
       </div>
 
@@ -59,7 +49,7 @@ export const ThreeDCardZoom: React.FC<ThreeDCardZoomProps> = ({ onSelectStudent 
             className="liquid-glass-elevated flex flex-col justify-between h-full"
           >
             <div>
-              <div className="relative aspect-[16/10] rounded-xl overflow-hidden mb-6 bg-transparent">
+              <div className="relative aspect-[16/10] rounded-sm overflow-hidden mb-6 bg-transparent">
                 {mediaMode === 'visual' ? (
                   <img
                     src={student.project.imageUrl}
@@ -70,11 +60,11 @@ export const ThreeDCardZoom: React.FC<ThreeDCardZoomProps> = ({ onSelectStudent 
                     className="w-full h-full object-cover"
                   />
                 ) : (
-                  <ProjectBlueprint student={student} className="rounded-xl" />
+                  <ProjectBlueprint student={student} className="rounded-sm" />
                 )}
               </div>
 
-              <p className="layer-tag text-xs uppercase tracking-wider text-[#e5c158] font-medium mb-2">
+              <p className="layer-tag text-xs uppercase tracking-wider text-[#C4C0B6] font-medium mb-2">
                 {student.project.category}
               </p>
 
@@ -85,24 +75,24 @@ export const ThreeDCardZoom: React.FC<ThreeDCardZoomProps> = ({ onSelectStudent 
                 {student.project.title}
               </LinearLightText>
 
-              <p className="layer-body text-base text-[#f5f3e7] mb-6 leading-[1.65]">
+              <p className="layer-body text-base text-[#C4C0B6] mb-6 leading-[1.65]">
                 {student.project.description}
               </p>
             </div>
 
             <div className="layer-meta flex items-center justify-between pt-2 gap-4">
-              <span className="text-sm font-medium text-white">{student.name}</span>
+              <span className="text-sm font-medium text-[#F1EDE4]">{student.name}</span>
               {onSelectStudent ? (
                 <button
                   onClick={() => onSelectStudent(student)}
-                  className="text-xs font-semibold uppercase tracking-wider text-[#e5c158] hover:text-white flex items-center gap-1 cursor-pointer whitespace-nowrap"
+                  className="text-xs font-semibold uppercase tracking-wider text-[#F1EDE4] hover:text-[#C4C0B6] flex items-center gap-1 cursor-pointer whitespace-nowrap"
                 >
                   Inspect Project <ArrowUpRight className="w-4 h-4" />
                 </button>
               ) : (
                 <a
                   href="#projects"
-                  className="text-xs font-semibold uppercase tracking-wider text-[#e5c158] hover:text-white flex items-center gap-1 whitespace-nowrap"
+                  className="text-xs font-semibold uppercase tracking-wider text-[#F1EDE4] hover:text-[#C4C0B6] flex items-center gap-1 whitespace-nowrap"
                 >
                   View Gallery <ArrowUpRight className="w-4 h-4" />
                 </a>

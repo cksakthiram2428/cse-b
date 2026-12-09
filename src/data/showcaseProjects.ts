@@ -1,0 +1,449 @@
+import { ShowcaseCategory, Student } from '../types';
+// 18 unique AI-generated 3D studio renders (unused elsewhere on site)
+import sw01SupplyGraphImg from '../assets/images/proj_supply_graph_1796810374555.jpg';
+import sw02VoiceAcousticsImg from '../assets/images/showcase_voice_acoustics_1796809915539.jpg';
+import sw03LlmRoutingImg from '../assets/images/proj_llm_routing_1796810374493.jpg';
+import sw04VirtualInterviewImg from '../assets/images/proj3d_virtual_interview_1796812118465.jpg';
+import sw05EmotionAnalyzerImg from '../assets/images/proj3d_emotion_analyzer_1796812119504.jpg';
+import sw06CyberThreatImg from '../assets/images/proj_cyber_threat_1796810373951.jpg';
+import sw07SmartLogisticsImg from '../assets/images/showcase_smart_logistics_1796809915039.jpg';
+import sw08PlantVisionImg from '../assets/images/showcase_plant_vision_1796809914620.jpg';
+import sw09OptiflowImg from '../assets/images/proj3d_optiflow_conduit_1796812118919.jpg';
+import sw10SmartLearnImg from '../assets/images/proj3d_smart_learn_1796812120404.jpg';
+import sw11EmergencyDispatchImg from '../assets/images/proj_emergency_dispatch_1796810377684.jpg';
+import sw16AgentNexusImg from '../assets/images/showcase_agent_nexus_1796809918394.jpg';
+import hw01SmartKioskImg from '../assets/images/proj_smart_kiosk_1796810375150.jpg';
+import hw02DeliveryRoverImg from '../assets/images/proj_delivery_rover_1796810375802.jpg';
+import hw03FetalCareImg from '../assets/images/proj3d_fetal_care_1796812121599.jpg';
+import hw05WearableImg from '../assets/images/showcase_iot_wearable_1796809917050.jpg';
+import st01AgencyAutomationImg from '../assets/images/proj3d_agency_automation_1796812119991.jpg';
+import st04MedtechHudImg from '../assets/images/showcase_medtech_hud_1796809917164.jpg';
+
+export type ShowcaseFilterCategory = 'All Projects' | ShowcaseCategory;
+
+export interface ShowcaseProjectItem {
+  id: string;
+  indexLabel: string;
+  name: string;
+  category: ShowcaseCategory;
+  status: string;
+  description: string;
+  teamMembers: string[];
+  isSolo?: boolean;
+  imageUrl: string;
+  student: Student;
+}
+
+export const SHOWCASE_CATEGORIES: ShowcaseFilterCategory[] = [
+  'All Projects',
+  'Software',
+  'Hardware',
+  'Startup',
+];
+
+interface RawShowcaseEntry {
+  id: string;
+  name: string;
+  category: ShowcaseCategory;
+  domainCategory: Student['project']['category'];
+  status: string;
+  description: string;
+  teamMembers: string[];
+  isSolo?: boolean;
+  imageUrl?: string;
+}
+
+const RAW_SHOWCASE_ENTRIES: RawShowcaseEntry[] = [
+  // =========================================================================
+  // SOFTWARE PROJECTS (14 from PDF + 2 Additional = 16 Total)
+  // =========================================================================
+  {
+    id: 'sw-01',
+    name: 'TrustGraph AI',
+    category: 'Software',
+    domainCategory: 'AI/ML',
+    status: 'Completed',
+    description:
+      'An AI-powered supply chain management system designed for MSMEs to improve supplier coordination, inventory visibility, and operational efficiency.',
+    teamMembers: ['Muthuraman C K', 'Kowsick S', 'Kishore G', 'Mohanambiga S'],
+    imageUrl: sw01SupplyGraphImg,
+  },
+  {
+    id: 'sw-02',
+    name: 'Voice Cloning Detection Software',
+    category: 'Software',
+    domainCategory: 'CyberSecurity',
+    status: 'Completed',
+    description:
+      'A detection system that analyzes audio patterns to identify AI-generated or cloned voices and distinguish them from authentic human speech.',
+    teamMembers: [
+      'Muthuraman C K',
+      'Kishore S',
+      'Karthikeyan P',
+      'Pooja S',
+      'Pavithra R',
+      'Pranava Saai S',
+    ],
+    imageUrl: sw02VoiceAcousticsImg,
+  },
+  {
+    id: 'sw-03',
+    name: 'Nexus Root AI',
+    category: 'Software',
+    domainCategory: 'Cloud/DevOps',
+    status: 'In Progress',
+    description:
+      'An LLM cost optimization platform designed to reduce large language model expenses through intelligent model selection, token optimization, and efficient API usage.',
+    teamMembers: ['Muthuraman C K', 'Kowsick S', 'Mohamed Asim A', 'Mohamed Zubair K'],
+    imageUrl: sw03LlmRoutingImg,
+  },
+  {
+    id: 'sw-04',
+    name: 'AI-Powered Virtual Interview Platform',
+    category: 'Software',
+    domainCategory: 'AI/ML',
+    status: 'Completed',
+    description:
+      'An intelligent interview platform that conducts virtual interviews, evaluates candidate responses, and provides automated performance assessments.',
+    teamMembers: ['Kaushik S'],
+    isSolo: true,
+    imageUrl: sw04VirtualInterviewImg,
+  },
+  {
+    id: 'sw-05',
+    name: 'Emotion Analyzer',
+    category: 'Software',
+    domainCategory: 'AI/ML',
+    status: 'Completed',
+    description:
+      'An AI-based system that analyzes human expressions, voice, or textual inputs to identify and interpret emotional states.',
+    teamMembers: ['Kaushik S'],
+    isSolo: true,
+    imageUrl: sw05EmotionAnalyzerImg,
+  },
+  {
+    id: 'sw-06',
+    name: 'AI-Based Real-Time Cyber Threat Detection',
+    category: 'Software',
+    domainCategory: 'CyberSecurity',
+    status: 'Completed',
+    description:
+      'A cybersecurity solution that continuously monitors digital activities to identify suspicious behavior, detect potential threats, and support rapid threat response.',
+    teamMembers: ['Kaushik S'],
+    isSolo: true,
+    imageUrl: sw06CyberThreatImg,
+  },
+  {
+    id: 'sw-07',
+    name: 'AI-Powered Smart Logistics Platform & Real-Time Tracking',
+    category: 'Software',
+    domainCategory: 'Cloud/DevOps',
+    status: 'Completed',
+    description:
+      'An intelligent logistics platform that optimizes delivery routes, monitors shipments, and provides real-time tracking and operational insights.',
+    teamMembers: ['Kaushik S'],
+    isSolo: true,
+    imageUrl: sw07SmartLogisticsImg,
+  },
+  {
+    id: 'sw-08',
+    name: 'AI-Powered Plant Disease Detection',
+    category: 'Software',
+    domainCategory: 'BioTech',
+    status: 'Completed',
+    description:
+      'An AI-based agricultural solution that analyzes plant images to identify diseases and help farmers detect crop health problems at an early stage.',
+    teamMembers: ['Kaushik S'],
+    isSolo: true,
+    imageUrl: sw08PlantVisionImg,
+  },
+  {
+    id: 'sw-09',
+    name: 'OPTIFLOW',
+    category: 'Software',
+    domainCategory: 'AI/ML',
+    status: 'Completed',
+    description:
+      'An AI-powered bottleneck detection platform for MSMEs that identifies workflow inefficiencies and helps optimize business operations and productivity.',
+    teamMembers: [
+      'Muhammad Hashim Khan M',
+      'Mohamed Sanu K',
+      'Mohammed Sakil A',
+      'Paul Jevison J S',
+    ],
+    imageUrl: sw09OptiflowImg,
+  },
+  {
+    id: 'sw-10',
+    name: 'Smart Learn',
+    category: 'Software',
+    domainCategory: 'AI/ML',
+    status: 'Completed',
+    description:
+      'An AI-based learning platform that supports personalized education through intelligent learning recommendations, adaptive content, and progress monitoring.',
+    teamMembers: [
+      'Muhammad Hashim Khan M',
+      'Mohamed Sanu K',
+      'Mohammed Sakil A',
+      'Paul Jevison J S',
+      'Ragul V',
+    ],
+    imageUrl: sw10SmartLearnImg,
+  },
+  {
+    id: 'sw-11',
+    name: 'AI-Powered Smart Emergency Response & Ambulance Management',
+    category: 'Software',
+    domainCategory: 'Cloud/DevOps',
+    status: 'Completed',
+    description:
+      'A smart emergency management system designed to coordinate ambulance services, optimize response routes, and improve emergency response efficiency.',
+    teamMembers: ['Kaushik S', 'Kishore S', 'Meenatchisundaram V', 'Kavinesh R'],
+    imageUrl: sw11EmergencyDispatchImg,
+  },
+  {
+    id: 'sw-12',
+    name: 'VYBE – Responsible Social Media',
+    category: 'Software',
+    domainCategory: 'CyberSecurity',
+    status: 'In Progress',
+    description:
+      'A privacy-focused social media platform that promotes responsible digital interaction through AI-powered content verification, safety monitoring, and user protection mechanisms.',
+    teamMembers: ['Muhammad Hashim Khan M', 'Mohamed Sanu K', 'Nivyasri B', 'Mukila T'],
+  },
+  {
+    id: 'sw-13',
+    name: 'Student Attendance Management System',
+    category: 'Software',
+    domainCategory: 'Cloud/DevOps',
+    status: 'Completed',
+    description:
+      'A digital attendance management solution that simplifies student attendance recording, monitoring, and report generation for educational institutions.',
+    teamMembers: ['Kaviyarasi N'],
+    isSolo: true,
+  },
+  {
+    id: 'sw-16',
+    name: 'Trust-Aware AI Agent Confidence Estimation for Reliable Decision Making',
+    category: 'Software',
+    domainCategory: 'AI/ML',
+    status: 'In Progress',
+    description:
+      'An intelligent framework that estimates the confidence and reliability of AI agent decisions to improve transparency, trustworthiness, and decision-making accuracy.',
+    teamMembers: ['Pooja S', 'Pavithra R', 'Priya K', 'Ragamalaviga RS'],
+    imageUrl: sw16AgentNexusImg,
+  },
+  {
+    id: 'sw-17',
+    name: 'Saloon Spa Management Automation',
+    category: 'Software',
+    domainCategory: 'Cloud/DevOps',
+    status: 'Completed',
+    description: 'Worker and billing and expense tracker in saloon and spa.',
+    teamMembers: ['Muhammad Hashim Khan M'],
+  },
+  {
+    id: 'sw-18',
+    name: 'Sign Bridge AI',
+    category: 'Software',
+    domainCategory: 'AI/ML',
+    status: 'Completed',
+    description:
+      'Used to convert sign languages into text and voice in local and regional languages.',
+    teamMembers: ['Kishore S'],
+  },
+
+  // =========================================================================
+  // HARDWARE PROJECTS (7 from Hardware_and_Startup_Project_Descriptions.pdf)
+  // =========================================================================
+  {
+    id: 'hw-01',
+    name: 'DELBIN – Smart Waste Management System',
+    category: 'Hardware',
+    domainCategory: 'Robotics',
+    status: 'Completed',
+    description:
+      'An integrated hardware-software waste management kiosk designed to encourage proper waste disposal and improve waste collection and management.',
+    teamMembers: [
+      'Kaushik S',
+      'SivaSubramaniyum',
+      'Mohamed Sanu K',
+      'Muhammad Hashim Khan M',
+    ],
+    imageUrl: hw01SmartKioskImg,
+  },
+  {
+    id: 'hw-02',
+    name: 'Autonomous Delivery Robot',
+    category: 'Hardware',
+    domainCategory: 'Robotics',
+    status: 'Completed',
+    description:
+      'A self-navigating robotic system designed to transport and deliver items autonomously with minimal human intervention.',
+    teamMembers: ['Kaushik S', 'Kishore S'],
+    imageUrl: hw02DeliveryRoverImg,
+  },
+  {
+    id: 'hw-03',
+    name: 'Fetal Care AI',
+    category: 'Hardware',
+    domainCategory: 'BioTech',
+    status: 'Completed',
+    description:
+      'An AI-integrated healthcare monitoring solution designed to assist in monitoring fetal health and identifying potential abnormalities through relevant health parameters.',
+    teamMembers: ['HijasDheen', 'Kaviyarasi N', 'Praveen M', 'Ikhana Sherin'],
+    imageUrl: hw03FetalCareImg,
+  },
+  {
+    id: 'hw-04',
+    name: 'EMG-Based Wireless Controlling System (Tentative)',
+    category: 'Hardware',
+    domainCategory: 'Robotics',
+    status: 'Tentative',
+    description:
+      'A system that uses electromyography signals generated by muscle activity to wirelessly control external devices or electronic systems.',
+    teamMembers: ['Mohammed Sanu K'],
+  },
+  {
+    id: 'hw-05',
+    name: 'Safeguard Wearable Device',
+    category: 'Hardware',
+    domainCategory: 'Robotics',
+    status: 'In Progress',
+    description:
+      'A smart wearable safety device designed to improve personal security through real-time monitoring, emergency alerts, and connected safety features.',
+    teamMembers: ['Muhammad Hashim Khan M', 'Mohamed Sanu K'],
+    imageUrl: hw05WearableImg,
+  },
+  {
+    id: 'hw-06',
+    name: 'Air Sense',
+    category: 'Hardware',
+    domainCategory: 'Robotics',
+    status: 'In Progress',
+    description:
+      'An intelligent environmental monitoring system designed to measure air quality and identify changes in environmental pollution levels.',
+    teamMembers: ['Muhammad Hashim Khan M', 'Mohamed Sanu K'],
+  },
+  {
+    id: 'hw-07',
+    name: 'BrailleLink',
+    category: 'Hardware',
+    domainCategory: 'Robotics',
+    status: 'In Progress',
+    description:
+      'An assistive communication system designed to convert digital information into Braille-based output, enabling accessible one-way communication for visually impaired individuals.',
+    teamMembers: ['Muhammad Hashim Khan M', 'Mohamed Sanu K'],
+  },
+
+  // =========================================================================
+  // STARTUP PROJECTS (4 from Hardware_and_Startup_Project_Descriptions.pdf)
+  // =========================================================================
+  {
+    id: 'st-01',
+    name: 'Agency Automation',
+    category: 'Startup',
+    domainCategory: 'Cloud/DevOps',
+    status: 'Startup Concept',
+    description:
+      'An automation solution designed to streamline agency operations by simplifying repetitive tasks, managing workflows, and improving business productivity.',
+    teamMembers: ['Muhammad Hashim Khan M'],
+    isSolo: true,
+    imageUrl: st01AgencyAutomationImg,
+  },
+  {
+    id: 'st-02',
+    name: 'Autonomous Delivery Robot',
+    category: 'Startup',
+    domainCategory: 'Robotics',
+    status: 'Startup Concept',
+    description:
+      'A robotic delivery solution designed for automated transportation of goods within controlled environments, campuses, hospitals, and commercial spaces.',
+    teamMembers: ['Kaushik S'],
+    isSolo: true,
+  },
+  {
+    id: 'st-03',
+    name: 'Advanced Agile-Based Software Management System',
+    category: 'Startup',
+    domainCategory: 'Cloud/DevOps',
+    status: 'Startup Concept',
+    description:
+      'A comprehensive software management platform designed to improve Agile project planning, sprint management, team collaboration, task tracking, and development workflows.',
+    teamMembers: ['Mohan S'],
+    isSolo: true,
+  },
+  {
+    id: 'st-04',
+    name: 'MediFlow – Intelligent Pharmacy Operating & Hospital Management System',
+    category: 'Startup',
+    domainCategory: 'BioTech',
+    status: 'Startup Concept',
+    description:
+      'An integrated healthcare management platform designed to streamline pharmacy operations, medicine inventory, patient records, hospital administration, and healthcare workflows.',
+    teamMembers: ['Mohan S'],
+    imageUrl: st04MedtechHudImg,
+  },
+];
+
+export const SHOWCASE_PROJECTS: ShowcaseProjectItem[] = RAW_SHOWCASE_ENTRIES.map((entry, idx) => {
+  const leadName =
+    entry.teamMembers.length > 0
+      ? entry.isSolo
+        ? `${entry.teamMembers[0]} (Solo)`
+        : entry.teamMembers.join(', ')
+      : `${entry.category} Track`;
+
+  const indexLabel = String(idx + 1).padStart(2, '0');
+
+  const student: Student = {
+    id: entry.id,
+    name: leadName,
+    rollNumber: '',
+    avatarUrl: '',
+    gpa: 0,
+    honors: [],
+    bio: '',
+    futurePlans: '',
+    project: {
+      id: entry.id,
+      title: entry.name,
+      tagline: entry.description,
+      category: entry.domainCategory,
+      showcaseCategory: entry.category,
+      status: entry.status,
+      teamMembers: entry.teamMembers,
+      description: entry.description,
+      technologies: [],
+      metrics: '',
+      githubUrl: '',
+      demoUrl: '#projects',
+      imageUrl: entry.imageUrl ?? '',
+    },
+  };
+
+  return {
+    id: entry.id,
+    indexLabel,
+    name: entry.name,
+    category: entry.category,
+    status: entry.status,
+    description: entry.description,
+    teamMembers: entry.teamMembers,
+    isSolo: entry.isSolo,
+    imageUrl: entry.imageUrl ?? '',
+    student,
+  };
+});
+
+export function getShowcaseCounts(items: ShowcaseProjectItem[]) {
+  const software = items.filter((p) => p.category === 'Software').length;
+  const hardware = items.filter((p) => p.category === 'Hardware').length;
+  const startup = items.filter((p) => p.category === 'Startup').length;
+  return {
+    total: items.length,
+    software,
+    hardware,
+    startup,
+  };
+}

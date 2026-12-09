@@ -8,13 +8,13 @@ export const AchievementsSection: React.FC = () => {
   const getIcon = (iconName: string) => {
     switch (iconName) {
       case 'Trophy':
-        return <Trophy className="w-5 h-5 text-[#e5c158]" />;
+        return <Trophy className="w-5 h-5 text-[#F1EDE4]" />;
       case 'Award':
-        return <Award className="w-5 h-5 text-[#e5c158]" />;
+        return <Award className="w-5 h-5 text-[#F1EDE4]" />;
       case 'Zap':
-        return <Zap className="w-5 h-5 text-[#e5c158]" />;
+        return <Zap className="w-5 h-5 text-[#F1EDE4]" />;
       default:
-        return <Sparkles className="w-5 h-5 text-[#e5c158]" />;
+        return <Sparkles className="w-5 h-5 text-[#F1EDE4]" />;
     }
   };
 
@@ -41,7 +41,7 @@ export const AchievementsSection: React.FC = () => {
                 className="text-3xl sm:text-4xl font-bold mb-3"
               />
 
-              <p className="layer-body text-base sm:text-lg text-[#f5f3e7] leading-[1.65]">
+              <p className="layer-body text-base sm:text-lg text-[#C4C0B6] leading-[1.65]">
                 Valedictorian achieving a 3.98 cumulative GPA across distributed operating systems, neural network architectures, and quantum algorithms. Delivering the 2026 Convocation Address.
               </p>
             </div>
@@ -58,7 +58,7 @@ export const AchievementsSection: React.FC = () => {
                 {getIcon(item.iconName)}
               </div>
               <div className="min-w-0">
-                <p className="layer-tag text-xs uppercase tracking-wider text-[#e5c158] font-medium mb-1.5">
+                <p className="layer-tag text-xs uppercase tracking-wider text-[#C4C0B6] font-medium mb-1.5">
                   {item.category}
                 </p>
                 <LinearLightText
@@ -67,8 +67,8 @@ export const AchievementsSection: React.FC = () => {
                 >
                   {item.title}
                 </LinearLightText>
-                <p className="layer-body text-sm font-medium text-white mb-2">{item.studentName}</p>
-                <p className="layer-meta text-sm sm:text-base text-[#e5e2d5] leading-[1.6]">{item.description}</p>
+                <p className="layer-body text-sm font-medium text-[#F1EDE4] mb-2">{item.studentName}</p>
+                <p className="layer-meta text-sm sm:text-base text-[#C4C0B6] leading-[1.6]">{item.description}</p>
               </div>
             </ZoomCard3D>
           ))}

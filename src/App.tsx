@@ -145,8 +145,8 @@ export default function App() {
           <ScrollTriggeredDemo />
         </LayeredRevealCurtain>
 
-        {/* Depth 5: Sideways Capstone Gallery with Media Switch */}
-        <LayeredRevealCurtain layerIndex={5}>
+        {/* Depth 5: Futuristic Scroll-Driven 3D Project Showcase */}
+        <LayeredRevealCurtain layerIndex={5} hasStickyChild>
           <ProjectsGallery
             aiSummaries={aiSummaries}
             aiImages={aiImages}

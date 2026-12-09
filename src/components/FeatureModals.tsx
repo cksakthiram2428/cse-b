@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
+import { Button, Modal, Switch } from 'glisse';
 import {
-  X,
   Shield,
   FileText,
   CheckCircle2,
@@ -23,6 +23,20 @@ interface FeatureModalsProps {
   };
   onOpenCookieBanner: () => void;
 }
+
+const FEATURE_TITLES: Record<string, string> = {
+  privacy: 'Convocation Privacy Notice',
+  terms: 'Academic Showcase Terms',
+  security: 'Secrets Isolation & Force HTTPS',
+  cookie: 'Manage Cookie Consent',
+  seo: 'Meta Tags, Social Preview & Favicon',
+  sitemap: 'Sitemap, Robots.txt & Alt Text',
+  performance: 'Load Speed & Image Optimization',
+  accessibility: 'Contrast Mode & Mobile Readiness',
+  links: 'Live Link Health Checker',
+  analytics: 'Showcase Engagement Metrics',
+  '404': 'Off the Convocation Stage',
+};
 
 export const FeatureModals: React.FC<FeatureModalsProps> = ({
   activeFeature,
@@ -49,10 +63,7 @@ export const FeatureModals: React.FC<FeatureModalsProps> = ({
     }
   }, [activeFeature]);
 
-  if (!activeFeature) return null;
-
-  const toggleHighContrast = () => {
-    const next = !highContrast;
+  const handleHighContrastChange = (next: boolean) => {
     setHighContrast(next);
     document.documentElement.classList.toggle('high-contrast', next);
   };
@@ -75,47 +86,41 @@ export const FeatureModals: React.FC<FeatureModalsProps> = ({
   };
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0e100f]"
+    <Modal
+      open={Boolean(activeFeature)}
+      onOpenChange={(open) => {
+        if (!open) onClose();
+      }}
+      title={activeFeature ? FEATURE_TITLES[activeFeature] || 'Showcase System' : undefined}
+      size="md"
+      style={{ '--lg-modal-width': '620px' } as React.CSSProperties}
     >
-      <div className="relative w-full max-w-2xl liquid-glass-elevated p-6 sm:p-8 max-h-[85vh] overflow-y-auto text-white">
-        <button
-          onClick={onClose}
-          aria-label="Close modal"
-          className="absolute top-6 right-6 p-2 rounded-xl bg-transparent hover:text-[#d4af37] text-[#fffce1] transition-colors cursor-pointer"
-        >
-          <X className="w-5 h-5" />
-        </button>
-
+      <div className="text-[#F1EDE4]">
         {activeFeature === 'privacy' && (
           <div>
-            <div className="flex items-center gap-2 text-[#d4af37] font-semibold text-xs uppercase tracking-widest mb-2">
+            <div className="flex items-center gap-2 text-[#C4C0B6] font-semibold text-xs uppercase tracking-widest mb-3">
               <Shield className="w-4 h-4" />
               Privacy Policy
             </div>
-            <h3 className="font-display text-2xl font-bold mb-4">Convocation Privacy Notice</h3>
-            <div className="space-y-3 text-sm text-[#f5f3e7] leading-relaxed">
+            <div className="space-y-3 text-sm text-[#C4C0B6] leading-relaxed">
               <p>
                 Apex Academy respects visitor privacy. This Convocation Showcase stores session analytics and cookie preferences strictly in your browser&apos;s local storage.
               </p>
               <p>
                 RSVP details are validated on submission and never sold or distributed to third parties. All Gemini AI generation requests run exclusively on the server.
               </p>
-              <p className="text-[#e5e2d5] text-xs">Contact: privacy@apex2026.edu</p>
+              <p className="text-[#F1EDE4] text-xs">Contact: privacy@apex2026.edu</p>
             </div>
           </div>
         )}
 
         {activeFeature === 'terms' && (
           <div>
-            <div className="flex items-center gap-2 text-[#e5c158] font-semibold text-xs uppercase tracking-widest mb-2">
+            <div className="flex items-center gap-2 text-[#C4C0B6] font-semibold text-xs uppercase tracking-widest mb-3">
               <FileText className="w-4 h-4" />
               Terms & Conditions
             </div>
-            <h3 className="font-display text-2xl font-bold mb-4">Academic Showcase Terms</h3>
-            <div className="space-y-3 text-sm text-[#f5f3e7] leading-relaxed">
+            <div className="space-y-3 text-sm text-[#C4C0B6] leading-relaxed">
               <p>
                 By exploring the Class of 2026 Convocation Showcase, visitors agree to respect intellectual property attributions and open-source licenses of each student team.
               </p>
@@ -128,26 +133,25 @@ export const FeatureModals: React.FC<FeatureModalsProps> = ({
 
         {activeFeature === 'security' && (
           <div>
-            <div className="flex items-center gap-2 text-[#e5c158] font-semibold text-xs uppercase tracking-widest mb-2">
+            <div className="flex items-center gap-2 text-[#C4C0B6] font-semibold text-xs uppercase tracking-widest mb-3">
               <Lock className="w-4 h-4" />
               Security & Transport
             </div>
-            <h3 className="font-display text-2xl font-bold mb-4">Secrets Isolation & Force HTTPS</h3>
-            <div className="space-y-4 text-sm text-[#f5f3e7] leading-relaxed">
-              <div className="p-4 rounded-2xl liquid-glass-subtle flex items-start gap-3">
-                <CheckCircle2 className="w-5 h-5 text-[#e5c158] shrink-0 mt-0.5" />
+            <div className="space-y-4 text-sm text-[#C4C0B6] leading-relaxed">
+              <div className="p-4 rounded-sm border border-[#F1EDE4]/15 flex items-start gap-3">
+                <CheckCircle2 className="w-5 h-5 text-[#F1EDE4] shrink-0 mt-0.5" />
                 <div>
-                  <h4 className="font-semibold text-white mb-1">Server-Side Secret Isolation</h4>
-                  <p className="text-xs text-[#e5e2d5]">
+                  <h4 className="font-semibold text-[#F1EDE4] mb-1">Server-Side Secret Isolation</h4>
+                  <p className="text-xs text-[#C4C0B6]">
                     Gemini API keys remain strictly on the Express backend (`server.ts`). Zero secrets are bundled into browser code.
                   </p>
                 </div>
               </div>
-              <div className="p-4 rounded-2xl liquid-glass-subtle flex items-start gap-3">
-                <CheckCircle2 className="w-5 h-5 text-[#e5c158] shrink-0 mt-0.5" />
+              <div className="p-4 rounded-sm border border-[#F1EDE4]/15 flex items-start gap-3">
+                <CheckCircle2 className="w-5 h-5 text-[#F1EDE4] shrink-0 mt-0.5" />
                 <div>
-                  <h4 className="font-semibold text-white mb-1">HTTPS & HSTS Enforcement</h4>
-                  <p className="text-xs text-[#e5e2d5]">
+                  <h4 className="font-semibold text-[#F1EDE4] mb-1">HTTPS & HSTS Enforcement</h4>
+                  <p className="text-xs text-[#C4C0B6]">
                     Strict-Transport-Security headers and production HTTPS redirection are enforced on every server response.
                   </p>
                 </div>
@@ -158,42 +162,38 @@ export const FeatureModals: React.FC<FeatureModalsProps> = ({
 
         {activeFeature === 'cookie' && (
           <div>
-            <div className="flex items-center gap-2 text-[#e5c158] font-semibold text-xs uppercase tracking-widest mb-2">
+            <div className="flex items-center gap-2 text-[#C4C0B6] font-semibold text-xs uppercase tracking-widest mb-3">
               <Shield className="w-4 h-4" />
               Cookie Preferences
             </div>
-            <h3 className="font-display text-2xl font-bold mb-4">Manage Cookie Consent</h3>
-            <p className="text-sm text-[#f5f3e7] mb-6 leading-relaxed">
+            <p className="text-sm text-[#C4C0B6] mb-6 leading-relaxed">
               Essential local storage is used for session analytics, contrast preference, and ceremony pass state. You can reopen the consent banner or clear preferences below.
             </p>
-            <div className="flex flex-wrap items-center gap-5">
-              <button
+            <div className="flex flex-wrap items-center gap-4">
+              <Button
+                variant="filled"
+                tint="#E05336"
                 onClick={() => {
                   onOpenCookieBanner();
                   onClose();
                 }}
-                className="px-5 py-2.5 rounded-sm bg-[#d4af37] text-[#0e100f] font-semibold text-xs uppercase tracking-wider cursor-pointer"
               >
                 Reopen Cookie Banner
-              </button>
-              <button
-                onClick={onClose}
-                className="py-2.5 bg-transparent text-[#fffce1] hover:text-[#e5c158] text-xs font-semibold uppercase tracking-wider cursor-pointer"
-              >
+              </Button>
+              <Button variant="glass" onClick={onClose}>
                 Keep Current Settings
-              </button>
+              </Button>
             </div>
           </div>
         )}
 
         {activeFeature === 'seo' && (
           <div>
-            <div className="flex items-center gap-2 text-[#d4af37] font-semibold text-xs uppercase tracking-widest mb-2">
+            <div className="flex items-center gap-2 text-[#C4C0B6] font-semibold text-xs uppercase tracking-widest mb-3">
               <Globe className="w-4 h-4" />
               Metadata & Social Sharing
             </div>
-            <h3 className="font-display text-2xl font-bold mb-4">Meta Tags, Social Preview & Favicon</h3>
-            <div className="space-y-3 text-sm text-[#f5f3e7] leading-relaxed">
+            <div className="space-y-3 text-sm text-[#C4C0B6] leading-relaxed">
               <p>Title & Description: Synced across `index.html` and `metadata.json`.</p>
               <p>Social Preview: `og:image` and `twitter:card` (`summary_large_image`) point to the Quantum Showcase render.</p>
               <p>Favicon: Embedded vector mortarboard SVG icon active in the browser tab.</p>
@@ -203,16 +203,15 @@ export const FeatureModals: React.FC<FeatureModalsProps> = ({
 
         {activeFeature === 'sitemap' && (
           <div>
-            <div className="flex items-center gap-2 text-[#e5c158] font-semibold text-xs uppercase tracking-widest mb-2">
+            <div className="flex items-center gap-2 text-[#C4C0B6] font-semibold text-xs uppercase tracking-widest mb-3">
               <FileText className="w-4 h-4" />
               Crawlability & Accessibility
             </div>
-            <h3 className="font-display text-2xl font-bold mb-4">Sitemap, Robots.txt & Alt Text</h3>
-            <div className="p-4 rounded-2xl bg-transparent font-mono-tabular text-xs text-white mb-4">
+            <div className="p-4 rounded-sm border border-[#F1EDE4]/15 font-mono-tabular text-xs text-[#F1EDE4] mb-4">
               <p>GET /sitemap.xml — Live XML route active</p>
               <p>GET /robots.txt — Live crawler directives active</p>
             </div>
-            <p className="text-xs text-[#e5e2d5]">
+            <p className="text-xs text-[#C4C0B6]">
               Every project visual and student monogram includes descriptive `alt` / `aria-label` attributes.
             </p>
           </div>
@@ -220,26 +219,25 @@ export const FeatureModals: React.FC<FeatureModalsProps> = ({
 
         {activeFeature === 'performance' && (
           <div>
-            <div className="flex items-center gap-2 text-[#e5c158] font-semibold text-xs uppercase tracking-widest mb-2">
+            <div className="flex items-center gap-2 text-[#C4C0B6] font-semibold text-xs uppercase tracking-widest mb-3">
               <Activity className="w-4 h-4" />
               Measured Runtime Telemetry
             </div>
-            <h3 className="font-display text-2xl font-bold mb-4">Load Speed & Image Optimization</h3>
             <div className="grid grid-cols-3 gap-4 mb-4">
-              <div className="p-4 rounded-2xl liquid-glass-subtle text-center">
-                <div className="font-mono-tabular text-2xl font-bold text-[#e5c158]">{loadMetrics.domMs}</div>
-                <div className="text-[11px] text-[#e5e2d5] mt-1">DOM Ready</div>
+              <div className="p-4 rounded-sm border border-[#F1EDE4]/15 text-center">
+                <div className="font-mono-tabular text-2xl font-bold text-[#F1EDE4]">{loadMetrics.domMs}</div>
+                <div className="text-[11px] text-[#C4C0B6] mt-1">DOM Ready</div>
               </div>
-              <div className="p-4 rounded-2xl liquid-glass-subtle text-center">
-                <div className="font-mono-tabular text-2xl font-bold text-white">{loadMetrics.totalMs}</div>
-                <div className="text-[11px] text-[#e5e2d5] mt-1">Page Load</div>
+              <div className="p-4 rounded-sm border border-[#F1EDE4]/15 text-center">
+                <div className="font-mono-tabular text-2xl font-bold text-[#F1EDE4]">{loadMetrics.totalMs}</div>
+                <div className="text-[11px] text-[#C4C0B6] mt-1">Page Load</div>
               </div>
-              <div className="p-4 rounded-2xl liquid-glass-subtle text-center">
-                <div className="font-mono-tabular text-2xl font-bold text-[#e5c158]">Lazy</div>
-                <div className="text-[11px] text-[#e5e2d5] mt-1">Async Images</div>
+              <div className="p-4 rounded-sm border border-[#F1EDE4]/15 text-center">
+                <div className="font-mono-tabular text-2xl font-bold text-[#F1EDE4]">Lazy</div>
+                <div className="text-[11px] text-[#C4C0B6] mt-1">Async Images</div>
               </div>
             </div>
-            <p className="text-xs text-[#e5e2d5]">
+            <p className="text-xs text-[#C4C0B6]">
               All offscreen images load lazily with asynchronous decoding and compressed local JPEG assets.
             </p>
           </div>
@@ -247,49 +245,51 @@ export const FeatureModals: React.FC<FeatureModalsProps> = ({
 
         {activeFeature === 'accessibility' && (
           <div>
-            <div className="flex items-center gap-2 text-[#e5c158] font-semibold text-xs uppercase tracking-widest mb-2">
+            <div className="flex items-center gap-2 text-[#C4C0B6] font-semibold text-xs uppercase tracking-widest mb-3">
               <Smartphone className="w-4 h-4" />
               Accessibility & Responsive Design
             </div>
-            <h3 className="font-display text-2xl font-bold mb-4">Contrast Mode & Mobile Readiness</h3>
-            <p className="text-sm text-[#f5f3e7] mb-6 leading-relaxed">
-              Toggle High-Contrast WCAG AAA mode across the entire showcase or test responsive layouts across mobile and desktop viewports.
+            <p className="text-sm text-[#C4C0B6] mb-6 leading-relaxed">
+              Toggle High-Contrast WCAG AAA mode across the entire showcase for increased legibility across desktop and mobile viewports.
             </p>
-            <button
-              onClick={toggleHighContrast}
-              className="px-6 py-3 rounded-sm bg-[#d4af37] text-[#0e100f] font-semibold text-xs uppercase tracking-wider cursor-pointer"
-            >
-              {highContrast ? 'Disable High-Contrast Mode' : 'Enable High-Contrast Mode'}
-            </button>
+            <div className="flex items-center justify-between p-4 rounded-sm border border-[#F1EDE4]/15">
+              <span className="text-sm font-medium text-[#F1EDE4]">High-Contrast Mode</span>
+              <Switch
+                aria-label="High-Contrast Mode"
+                checked={highContrast}
+                onCheckedChange={handleHighContrastChange}
+              />
+            </div>
           </div>
         )}
 
         {activeFeature === 'links' && (
           <div>
-            <div className="flex items-center gap-2 text-[#e5c158] font-semibold text-xs uppercase tracking-widest mb-2">
+            <div className="flex items-center gap-2 text-[#C4C0B6] font-semibold text-xs uppercase tracking-widest mb-3">
               <Globe className="w-4 h-4" />
               Route & Link Verification
             </div>
-            <h3 className="font-display text-2xl font-bold mb-4">Live Link Health Checker</h3>
-            <p className="text-sm text-[#f5f3e7] mb-4">
+            <p className="text-sm text-[#C4C0B6] mb-4">
               Run live HTTP probes against the application&apos;s routes, sitemap, robots.txt, and MCP endpoint.
             </p>
-            <button
+            <Button
+              variant="filled"
+              tint="#E05336"
+              loading={checkingLinks}
               onClick={runLinkCheck}
-              disabled={checkingLinks}
-              className="px-6 py-2.5 rounded-sm bg-[#d4af37] text-[#0e100f] font-semibold text-xs uppercase tracking-wider cursor-pointer mb-4 disabled:opacity-50"
+              className="mb-4"
             >
               {checkingLinks ? 'Checking Routes...' : 'Run Live Link Scan'}
-            </button>
+            </Button>
             {linkCheckResults && (
               <div className="space-y-2">
                 {linkCheckResults.map((r) => (
                   <div
                     key={r.url}
-                    className="p-3 rounded-xl liquid-glass-subtle flex items-center justify-between font-mono-tabular text-xs"
+                    className="p-3 rounded-sm border border-[#F1EDE4]/15 flex items-center justify-between font-mono-tabular text-xs"
                   >
                     <span>{r.url}</span>
-                    <span className={r.ok ? 'text-[#e5c158]' : 'text-[#d8d5c4]'}>{r.status}</span>
+                    <span className={r.ok ? 'text-[#F1EDE4]' : 'text-[#E05336]'}>{r.status}</span>
                   </div>
                 ))}
               </div>
@@ -299,35 +299,34 @@ export const FeatureModals: React.FC<FeatureModalsProps> = ({
 
         {activeFeature === 'analytics' && (
           <div>
-            <div className="flex items-center gap-2 text-[#e5c158] font-semibold text-xs uppercase tracking-widest mb-2">
+            <div className="flex items-center gap-2 text-[#C4C0B6] font-semibold text-xs uppercase tracking-widest mb-3">
               <BarChart3 className="w-4 h-4" />
               Session Analytics
             </div>
-            <h3 className="font-display text-2xl font-bold mb-4">Showcase Engagement Metrics</h3>
-            <div className="grid grid-cols-2 gap-4 mb-5">
-              <div className="p-4 rounded-2xl liquid-glass-subtle">
-                <div className="font-mono-tabular text-2xl font-bold text-[#e5c158] mb-1">
+            <div className="grid grid-cols-2 gap-4">
+              <div className="p-4 rounded-sm border border-[#F1EDE4]/15">
+                <div className="font-mono-tabular text-2xl font-bold text-[#F1EDE4] mb-1">
                   {analyticsStats.pageViews}
                 </div>
-                <div className="text-xs text-[#e5e2d5]">Session Visits</div>
+                <div className="text-xs text-[#C4C0B6]">Session Visits</div>
               </div>
-              <div className="p-4 rounded-2xl liquid-glass-subtle">
-                <div className="font-mono-tabular text-2xl font-bold text-white mb-1">
+              <div className="p-4 rounded-sm border border-[#F1EDE4]/15">
+                <div className="font-mono-tabular text-2xl font-bold text-[#F1EDE4] mb-1">
                   {analyticsStats.projectViews}
                 </div>
-                <div className="text-xs text-[#e5e2d5]">Projects Inspected</div>
+                <div className="text-xs text-[#C4C0B6]">Projects Inspected</div>
               </div>
-              <div className="p-4 rounded-2xl liquid-glass-subtle">
-                <div className="font-mono-tabular text-2xl font-bold text-white mb-1">
+              <div className="p-4 rounded-sm border border-[#F1EDE4]/15">
+                <div className="font-mono-tabular text-2xl font-bold text-[#F1EDE4] mb-1">
                   {analyticsStats.aiGenerations}
                 </div>
-                <div className="text-xs text-[#e5e2d5]">Gemini AI Generations</div>
+                <div className="text-xs text-[#C4C0B6]">Gemini AI Generations</div>
               </div>
-              <div className="p-4 rounded-2xl liquid-glass-subtle">
-                <div className="font-mono-tabular text-2xl font-bold text-[#e5c158] mb-1">
+              <div className="p-4 rounded-sm border border-[#F1EDE4]/15">
+                <div className="font-mono-tabular text-2xl font-bold text-[#F1EDE4] mb-1">
                   {analyticsStats.rsvpCount}
                 </div>
-                <div className="text-xs text-[#e5e2d5]">Confirmed RSVPs</div>
+                <div className="text-xs text-[#C4C0B6]">Confirmed RSVPs</div>
               </div>
             </div>
           </div>
@@ -335,23 +334,19 @@ export const FeatureModals: React.FC<FeatureModalsProps> = ({
 
         {activeFeature === '404' && (
           <div className="text-center py-6">
-            <AlertTriangle className="w-10 h-10 text-[#e5c158] mx-auto mb-3" />
-            <p className="font-mono-tabular text-xs uppercase tracking-widest text-[#e5c158] mb-2">
+            <AlertTriangle className="w-10 h-10 text-[#E05336] mx-auto mb-3" />
+            <p className="font-mono-tabular text-xs uppercase tracking-widest text-[#C4C0B6] mb-2">
               Error 404 · Page Not Found
             </p>
-            <h3 className="font-display text-3xl font-bold mb-3">Off the Convocation Stage</h3>
-            <p className="text-sm text-[#e5e2d5] max-w-md mx-auto mb-6">
+            <p className="text-sm text-[#C4C0B6] max-w-md mx-auto mb-6">
               The showcase route you requested does not exist. Return to the main exhibition hall to explore Class of 2026 capstones.
             </p>
-            <button
-              onClick={onClose}
-              className="px-6 py-2.5 rounded-sm bg-[#d4af37] text-[#0e100f] font-semibold text-xs uppercase tracking-wider cursor-pointer"
-            >
+            <Button variant="filled" tint="#E05336" onClick={onClose}>
               Return to Showcase
-            </button>
+            </Button>
           </div>
         )}
       </div>
-    </div>
+    </Modal>
   );
 };

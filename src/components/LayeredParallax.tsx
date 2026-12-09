@@ -17,10 +17,10 @@ export const LayeredParallax: React.FC = () => {
       ref={containerRef}
       className="relative py-14 px-6 sm:px-10 lg:px-14 max-w-[1400px] mx-auto overflow-hidden"
     >
-      <div className="w-full h-0.5 bg-transparent overflow-hidden mb-10">
+      <div className="w-full h-0.5 bg-[#59666D]/25 overflow-hidden mb-10">
         <motion.div
           style={{ width: scrubWidth }}
-          className="h-full bg-[#e5c158]"
+          className="h-full bg-[#F1EDE4]"
         />
       </div>
 
@@ -33,14 +33,15 @@ export const LayeredParallax: React.FC = () => {
               'Rigor, Open Research,',
               'and Engineering Craft',
             ]}
-            accentLineIndex={1}
+            accentWord="Open Research"
+            accentColor="#e0bd36"
             className="text-[clamp(2rem,4vw,3.5rem)] font-bold leading-[1.06] tracking-[-0.025em]"
           />
         </div>
 
         <div className="lg:col-span-4 lg:col-start-9">
           <motion.div style={{ y: midLayerY }}>
-            <p className="layer-body text-base sm:text-lg text-[#f5f3e7] leading-[1.65]">
+            <p className="layer-body text-base sm:text-lg text-[#C4C0B6] leading-[1.65]">
               Every capstone project ships with reproducible benchmarks, verified security models, and open documentation ready for peer review.
             </p>
           </motion.div>

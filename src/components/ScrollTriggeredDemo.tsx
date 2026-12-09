@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
+import { SegmentedControl } from 'glisse';
 import { CheckCircle2, ArrowRight } from 'lucide-react';
 import { CLASS_STUDENTS } from '../data/classData';
 import { LineByLineReveal } from './ScrollMotionPrimitives';
@@ -75,30 +76,28 @@ export const ScrollTriggeredDemo: React.FC = () => {
           className="text-[clamp(2rem,4vw,3.5rem)] font-bold leading-[1.06] tracking-[-0.025em] max-w-3xl"
         />
 
-        {/* Clean Editorial Underline Stage Switcher */}
-        <div className="layer-tag flex items-center gap-6 shrink-0">
-          {DEMO_STAGES.map((st, idx) => (
-            <button
-              key={st.index}
-              onClick={() => setActiveIndex(idx)}
-              className={`pb-1.5 text-xs uppercase tracking-[0.14em] font-medium transition-colors cursor-pointer whitespace-nowrap border-b-2 ${
-                activeIndex === idx
-                  ? 'border-[#e5c158] text-[#e5c158] font-semibold'
-                  : 'border-transparent text-[#f5f3e7] hover:text-white'
-              }`}
-            >
-              {st.index}. Stage
-            </button>
-          ))}
+        {/* Glisse Liquid Glass Stage Switcher */}
+        <div className="layer-tag shrink-0">
+          <SegmentedControl
+            aria-label="Engineering workflow stage"
+            size="sm"
+            value={String(activeIndex)}
+            onValueChange={(val) => setActiveIndex(Number(val))}
+            style={{ '--lg-tab-width': '96px' } as React.CSSProperties}
+            items={DEMO_STAGES.map((st, idx) => ({
+              value: String(idx),
+              label: `${st.index} Stage`,
+            }))}
+          />
         </div>
       </div>
 
       {/* Static Stage Viewport */}
       <div className="liquid-glass-elevated">
-        <div className="w-full h-0.5 bg-transparent mb-8">
+        <div className="w-full h-0.5 bg-[#59666D]/25 mb-8">
           <div
             style={{ width: `${((activeIndex + 1) / DEMO_STAGES.length) * 100}%` }}
-            className="h-full bg-[#e5c158] transition-all duration-300"
+            className="h-full bg-[#F1EDE4] transition-all duration-300"
           />
         </div>
 
@@ -106,20 +105,28 @@ export const ScrollTriggeredDemo: React.FC = () => {
           <div key={`stage-copy-${activeIndex}`} className="lg:col-span-6 space-y-5">
             <div className="parallax-title overflow-hidden">
               <motion.h3
-                initial={
-                  prefersReducedMotion
-                    ? false
-                    : { y: '100%', opacity: 0, backgroundPosition: '100% 0%' }
-                }
-                animate={{ y: '0%', opacity: 1, backgroundPosition: '0% 0%' }}
+                initial={prefersReducedMotion ? false : { y: '100%', opacity: 0 }}
+                animate={{ y: '0%', opacity: 1 }}
                 transition={{
                   y: { duration: 0.72, ease: [0.16, 1, 0.3, 1] },
                   opacity: { duration: 0.4, ease: 'easeOut' },
-                  backgroundPosition: { duration: 1.15, delay: 0.08, ease: [0.22, 1, 0.36, 1] },
                 }}
-                className="colourful-lightup font-display text-2xl sm:text-3xl font-bold leading-[1.2]"
+                className="relative font-display text-2xl sm:text-3xl font-bold leading-[1.2]"
               >
-                {stage.title}
+                <span className="block text-[#59666D] [text-shadow:none] select-none">
+                  {stage.title}
+                </span>
+                <motion.span
+                  aria-hidden="true"
+                  initial={
+                    prefersReducedMotion ? false : { clipPath: 'inset(0% 100% 0% 0%)' }
+                  }
+                  animate={{ clipPath: 'inset(0% 0% 0% 0%)' }}
+                  transition={{ duration: 1.05, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
+                  className="absolute inset-0 block text-[#F1EDE4]"
+                >
+                  {stage.title}
+                </motion.span>
               </motion.h3>
             </div>
 
@@ -131,12 +138,12 @@ export const ScrollTriggeredDemo: React.FC = () => {
               }
               animate={{ opacity: 1, y: 0, clipPath: 'inset(0% 0% 0% 0%)' }}
               transition={{ duration: 0.6, delay: 0.14, ease: [0.16, 1, 0.3, 1] }}
-              className="text-base sm:text-lg text-[#f5f3e7] leading-[1.65]"
+              className="text-base sm:text-lg text-[#C4C0B6] leading-[1.65]"
             >
               {stage.summary}
             </motion.p>
 
-            <ul className="space-y-3 text-sm sm:text-base text-white pt-1">
+            <ul className="space-y-3 text-sm sm:text-base text-[#F1EDE4] pt-1">
               {stage.bullets.map((b, bIdx) => (
                 <motion.li
                   key={b}
@@ -149,7 +156,7 @@ export const ScrollTriggeredDemo: React.FC = () => {
                   transition={{ duration: 0.55, delay: 0.2 + bIdx * 0.08, ease: [0.16, 1, 0.3, 1] }}
                   className="flex items-center gap-3"
                 >
-                  <CheckCircle2 className="w-4 h-4 text-[#e5c158] shrink-0" />
+                  <CheckCircle2 className="w-4 h-4 text-[#F1EDE4] shrink-0" />
                   <span>{b}</span>
                 </motion.li>
               ))}
@@ -164,8 +171,8 @@ export const ScrollTriggeredDemo: React.FC = () => {
                   onClick={() => setSelectedStudentIdx(sIdx)}
                   className={`pb-1 text-xs transition-colors whitespace-nowrap shrink-0 cursor-pointer border-b ${
                     selectedStudentIdx === sIdx
-                      ? 'border-[#e5c158] text-[#e5c158] font-semibold'
-                      : 'border-transparent text-[#e5e2d5] hover:text-white'
+                      ? 'border-[#F1EDE4] text-[#F1EDE4] font-semibold'
+                      : 'border-transparent text-[#C4C0B6] hover:text-[#F1EDE4]'
                   }`}
                 >
                   {st.project.title.split(':')[0]}
@@ -182,10 +189,10 @@ export const ScrollTriggeredDemo: React.FC = () => {
                 }
                 animate={{ opacity: 1, x: 0, clipPath: 'inset(0% 0% 0% 0%)' }}
                 transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-                className="flex items-center justify-between text-[#e5e2d5] pb-3 mb-2"
+                className="flex items-center justify-between text-[#C4C0B6] pb-3 mb-2"
               >
                 <span>{stage.codeHeader}</span>
-                <span className="text-[#e5c158]">{currentStudent.project.category}</span>
+                <span className="text-[#F1EDE4]">{currentStudent.project.category}</span>
               </motion.div>
               {stage.codeLines.map((line, lIdx) => (
                 <motion.div
@@ -197,16 +204,16 @@ export const ScrollTriggeredDemo: React.FC = () => {
                   }
                   animate={{ opacity: 1, x: 0, clipPath: 'inset(0% 0% 0% 0%)' }}
                   transition={{ duration: 0.48, delay: 0.08 + lIdx * 0.055, ease: [0.16, 1, 0.3, 1] }}
-                  className="text-white whitespace-pre-wrap"
+                  className="text-[#F1EDE4] whitespace-pre-wrap"
                 >
-                  <span className="text-[#d8d5c4]/60 mr-4 select-none">{lIdx + 1}</span>
+                  <span className="text-[#59666D] mr-4 select-none">{lIdx + 1}</span>
                   {line}
                 </motion.div>
               ))}
               <div className="mt-5 pt-2 flex items-center justify-end">
                 <a
                   href="#projects"
-                  className="text-xs uppercase tracking-wider text-[#e5c158] hover:text-white flex items-center gap-1.5"
+                  className="text-xs uppercase tracking-wider text-[#F1EDE4] hover:text-[#C4C0B6] flex items-center gap-1.5"
                 >
                   Full Specs <ArrowRight className="w-3.5 h-3.5" />
                 </a>

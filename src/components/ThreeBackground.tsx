@@ -554,8 +554,9 @@ export const ThreeBackground: React.FC = () => {
     };
     window.addEventListener('resize', handleResize);
 
-    // Damped animation loop
+    // Damped animation loop (pauses cleanly when dedicated #projects 3D showcase is active)
     let frameId = 0;
+    let pausedByShowcase = false;
     const clock = new THREE.Clock();
 
     function afterDraw(cb: () => void) {
@@ -565,17 +566,27 @@ export const ThreeBackground: React.FC = () => {
       const poll = () => {
         const state = sync && gl.getSyncParameter(sync, gl.SYNC_STATUS);
         if (state === gl.UNSIGNALED) {
+          if (pausedByShowcase) {
+            if (sync) gl.deleteSync(sync);
+            frameId = 0;
+            return;
+          }
           frameId = window.setTimeout(poll, 5);
         } else {
-          gl.deleteSync(sync);
-          frameId = window.setTimeout(cb, 80);
+          if (sync) gl.deleteSync(sync);
+          if (!pausedByShowcase) {
+            frameId = window.setTimeout(cb, 80);
+          } else {
+            frameId = 0;
+          }
         }
       };
       frameId = window.setTimeout(poll, 5);
     }
 
     const tick = () => {
-      if (contextLost) return;
+      frameId = 0;
+      if (contextLost || pausedByShowcase) return;
 
       const delta = Math.min(clock.getDelta(), 0.1);
       const elapsed = clock.getElapsedTime();
@@ -645,9 +656,22 @@ export const ThreeBackground: React.FC = () => {
       }
     };
 
+    const handleShowcaseVisibility = (e: Event) => {
+      const detail = (e as CustomEvent<{ active?: boolean }>).detail;
+      const nextPaused = Boolean(detail?.active);
+      if (nextPaused === pausedByShowcase) return;
+      pausedByShowcase = nextPaused;
+      if (!pausedByShowcase && !frameId && !contextLost) {
+        clock.getDelta();
+        tick();
+      }
+    };
+    window.addEventListener('apex:showcase-visibility', handleShowcaseVisibility);
+
     tick();
 
     return () => {
+      window.removeEventListener('apex:showcase-visibility', handleShowcaseVisibility);
       window.removeEventListener('scroll', updateScrollProgress);
       window.removeEventListener('pointermove', handlePointerMove);
       window.removeEventListener('resize', handleResize);
