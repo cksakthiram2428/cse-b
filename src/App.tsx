@@ -1,6 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { MotionConfig, useReducedMotion } from 'motion/react';
 import { ThreeBackground } from './components/ThreeBackground';
-import { Preloader } from './components/Preloader';
 import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
 import { ScrollTriggeredDemo } from './components/ScrollTriggeredDemo';
@@ -14,10 +14,22 @@ import { McpInspectorModal } from './components/McpInspectorModal';
 import { CookieBanner } from './components/CookieBanner';
 import { LayeredRevealCurtain } from './components/ScrollMotionPrimitives';
 import { ProjectDetailModal } from './components/ProjectDetailModal';
+import { LaunchScreen, CurtainStage } from './components/LaunchScreen';
+import { playCurtainCloseSound, playCurtainOpenSound } from './utils/curtainSound';
 import { Student } from './types';
+import './styles/curtain.css';
+
+const CURTAIN_OPEN_MS = 2500;
+const CURTAIN_HERO_SYNC_MS = 850;
+const CURTAIN_CLOSE_MS = 880;
+const REDUCED_MOTION_MS = 380;
 
 export default function App() {
-  const [preloaderDone, setPreloaderDone] = useState(false);
+  const prefersReducedMotion = Boolean(useReducedMotion());
+  const [curtainStage, setCurtainStage] = useState<CurtainStage>('closed');
+  const [heroReady, setHeroReady] = useState(false);
+  const [soundEnabled, setSoundEnabled] = useState(true);
+
   const [rsvpOpen, setRsvpOpen] = useState(false);
   const [activeFeature, setActiveFeature] = useState<string | null>(null);
   const [selectedStudent, setSelectedStudent] = useState<Student | null>(null);
@@ -25,6 +37,10 @@ export default function App() {
   const [aiImages, setAiImages] = useState<Record<string, string>>({});
   const [reopenCookieBanner, setReopenCookieBanner] = useState(false);
   const [isUnknownRoute, setIsUnknownRoute] = useState(false);
+
+  const siteContainerRef = useRef<HTMLDivElement>(null);
+  const openTimerRef = useRef<number | null>(null);
+  const heroTimerRef = useRef<number | null>(null);
 
   const [analyticsStats, setAnalyticsStats] = useState(() => {
     try {
@@ -35,6 +51,35 @@ export default function App() {
     }
     return { pageViews: 1, projectViews: 0, aiGenerations: 0, rsvpCount: 0 };
   });
+
+  const clearCurtainTimers = useCallback(() => {
+    if (openTimerRef.current !== null) {
+      window.clearTimeout(openTimerRef.current);
+      openTimerRef.current = null;
+    }
+    if (heroTimerRef.current !== null) {
+      window.clearTimeout(heroTimerRef.current);
+      heroTimerRef.current = null;
+    }
+  }, []);
+
+  useEffect(() => clearCurtainTimers, [clearCurtainTimers]);
+
+  // Lock page scroll and isolate focus while curtains are closed/animating
+  useEffect(() => {
+    const isLocked = curtainStage !== 'opened';
+    document.documentElement.style.overflow = isLocked ? 'hidden' : '';
+    document.body.style.overflow = isLocked ? 'hidden' : '';
+
+    if (siteContainerRef.current) {
+      siteContainerRef.current.inert = isLocked;
+    }
+
+    return () => {
+      document.documentElement.style.overflow = '';
+      document.body.style.overflow = '';
+    };
+  }, [curtainStage]);
 
   useEffect(() => {
     const path = window.location.pathname;
@@ -52,6 +97,57 @@ export default function App() {
       return next;
     });
   }, []);
+
+  const handleToggleSound = useCallback(() => {
+    setSoundEnabled((prev) => !prev);
+  }, []);
+
+  const handleReveal = useCallback(() => {
+    if (curtainStage !== 'closed') return;
+
+    clearCurtainTimers();
+    if (soundEnabled) {
+      playCurtainOpenSound();
+    }
+    setCurtainStage('opening');
+
+    if (prefersReducedMotion) {
+      setHeroReady(true);
+      openTimerRef.current = window.setTimeout(() => {
+        setCurtainStage('opened');
+        openTimerRef.current = null;
+      }, REDUCED_MOTION_MS);
+      return;
+    }
+
+    heroTimerRef.current = window.setTimeout(() => {
+      setHeroReady(true);
+      heroTimerRef.current = null;
+    }, CURTAIN_HERO_SYNC_MS);
+
+    openTimerRef.current = window.setTimeout(() => {
+      setCurtainStage('opened');
+      openTimerRef.current = null;
+    }, CURTAIN_OPEN_MS);
+  }, [curtainStage, soundEnabled, prefersReducedMotion, clearCurtainTimers]);
+
+  const handleReplayCurtain = useCallback(() => {
+    if (curtainStage !== 'opened') return;
+
+    clearCurtainTimers();
+    window.scrollTo({ top: 0, behavior: 'auto' });
+    if (soundEnabled) {
+      playCurtainCloseSound();
+    }
+    setCurtainStage('closing');
+
+    const duration = prefersReducedMotion ? REDUCED_MOTION_MS : CURTAIN_CLOSE_MS;
+    openTimerRef.current = window.setTimeout(() => {
+      setHeroReady(false);
+      setCurtainStage('closed');
+      openTimerRef.current = null;
+    }, duration);
+  }, [curtainStage, soundEnabled, prefersReducedMotion, clearCurtainTimers]);
 
   const handleTrackEvent = (eventType: 'projectView' | 'aiGenerate' | 'rsvp') => {
     setAnalyticsStats((prev: typeof analyticsStats) => {
@@ -97,100 +193,118 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen bg-[#0e100f] text-[#fffce1] selection:bg-[#e5c158] selection:text-[#0e100f] relative overflow-x-clip">
-      {/* Short Editorial Preloader */}
-      <Preloader onComplete={() => setPreloaderDone(true)} />
-
-      {/* Stable Three.js 3D Background with Static Scroll-Driven Monument */}
-      <ThreeBackground />
-
-      {/* Clean 3-Zone Editorial Top Bar with Bespoke Logo */}
-      <Navbar onOpenRsvp={() => setRsvpOpen(true)} onOpenFeature={setActiveFeature} />
-
-      {/* Main Content Wrapper */}
-      <main className="relative z-10 isolate pb-14">
-        {/* Depth 1: Spacious Editorial Hero */}
-        <LayeredRevealCurtain layerIndex={1} ready={preloaderDone} className="border-t-0">
-          <Hero
-            ready={preloaderDone}
-            onOpenRsvp={() => setRsvpOpen(true)}
-            onExploreProjects={() => {
-              const el = document.getElementById('projects');
-              el?.scrollIntoView({ behavior: 'smooth' });
-            }}
-            onInspectFeatured={(student) => {
-              handleTrackEvent('projectView');
-              setSelectedStudent(student);
-            }}
-          />
-        </LayeredRevealCurtain>
-
-        {/* Depth 2: Editorial Manifesto Split */}
-        <LayeredRevealCurtain layerIndex={2}>
-          <LayeredParallax />
-        </LayeredRevealCurtain>
-
-        {/* Depth 3: Featured Systems with Media Switch */}
-        <LayeredRevealCurtain layerIndex={3}>
-          <ThreeDCardZoom
-            onSelectStudent={(student) => {
-              handleTrackEvent('projectView');
-              setSelectedStudent(student);
-            }}
-          />
-        </LayeredRevealCurtain>
-
-        {/* Depth 4: Architecture Workflow Explorer */}
-        <LayeredRevealCurtain layerIndex={4}>
-          <ScrollTriggeredDemo />
-        </LayeredRevealCurtain>
-
-        {/* Depth 5: Futuristic Scroll-Driven 3D Project Showcase */}
-        <LayeredRevealCurtain layerIndex={5} hasStickyChild>
-          <ProjectsGallery
-            aiSummaries={aiSummaries}
-            aiImages={aiImages}
-            onSelectStudent={setSelectedStudent}
-            onTrackEvent={handleTrackEvent}
-          />
-        </LayeredRevealCurtain>
-
-        {/* Depth 6: Summit Honors & Valedictorian Finale */}
-        <LayeredRevealCurtain layerIndex={6}>
-          <AchievementsSection />
-        </LayeredRevealCurtain>
-      </main>
-
-      {/* Root-Level Overlay Modals & Cookie Banner */}
-      <ProjectDetailModal
-        student={selectedStudent}
-        onClose={() => setSelectedStudent(null)}
-        aiSummaries={aiSummaries}
-        aiImages={aiImages}
-        onSaveAiSummary={(studentId, summary) =>
-          setAiSummaries((prev) => ({ ...prev, [studentId]: summary }))
-        }
-        onSaveAiImage={(studentId, imageUrl) =>
-          setAiImages((prev) => ({ ...prev, [studentId]: imageUrl }))
-        }
-        onTrackEvent={handleTrackEvent}
+    <MotionConfig reducedMotion="user">
+      {/* 3D Theatre Curtain Launch Screen Overlay */}
+      <LaunchScreen
+        stage={curtainStage}
+        onReveal={handleReveal}
+        soundEnabled={soundEnabled}
+        onToggleSound={handleToggleSound}
+        reducedMotion={prefersReducedMotion}
       />
-      <ConvocationRsvpModal
-        isOpen={rsvpOpen}
-        onClose={() => setRsvpOpen(false)}
-        onRsvpSuccess={() => handleTrackEvent('rsvp')}
-      />
-      <FeatureModals
-        activeFeature={activeFeature === 'mcp' ? null : activeFeature}
-        onClose={() => setActiveFeature(null)}
-        analyticsStats={analyticsStats}
-        onOpenCookieBanner={() => setReopenCookieBanner(true)}
-      />
-      <McpInspectorModal isOpen={activeFeature === 'mcp'} onClose={() => setActiveFeature(null)} />
-      <CookieBanner
-        forceOpen={reopenCookieBanner}
-        onDismiss={() => setReopenCookieBanner(false)}
-      />
-    </div>
+
+      <div
+        ref={siteContainerRef}
+        aria-hidden={curtainStage !== 'opened'}
+        className="min-h-screen bg-[#0e100f] text-[#fffce1] selection:bg-[#e5c158] selection:text-[#0e100f] relative overflow-x-clip"
+      >
+        {/* Stable Three.js 3D Background with Static Scroll-Driven Monument */}
+        <ThreeBackground />
+
+        {/* Clean 3-Zone Editorial Top Bar with Bespoke Logo & Replay Control */}
+        <Navbar
+          onOpenRsvp={() => setRsvpOpen(true)}
+          onOpenFeature={setActiveFeature}
+          onReplayCurtain={handleReplayCurtain}
+          soundEnabled={soundEnabled}
+          onToggleSound={handleToggleSound}
+        />
+
+        {/* Main Content Wrapper */}
+        <main className="relative z-10 isolate pb-14">
+          {/* Depth 1: Spacious Editorial Hero */}
+          <LayeredRevealCurtain layerIndex={1} ready={heroReady} className="border-t-0">
+            <Hero
+              ready={heroReady}
+              onOpenRsvp={() => setRsvpOpen(true)}
+              onExploreProjects={() => {
+                const el = document.getElementById('projects');
+                el?.scrollIntoView({ behavior: 'smooth' });
+              }}
+              onInspectFeatured={(student) => {
+                handleTrackEvent('projectView');
+                setSelectedStudent(student);
+              }}
+            />
+          </LayeredRevealCurtain>
+
+          {/* Depth 2: Editorial Manifesto Split */}
+          <LayeredRevealCurtain layerIndex={2}>
+            <LayeredParallax />
+          </LayeredRevealCurtain>
+
+          {/* Depth 3: Featured Systems with Media Switch */}
+          <LayeredRevealCurtain layerIndex={3}>
+            <ThreeDCardZoom
+              onSelectStudent={(student) => {
+                handleTrackEvent('projectView');
+                setSelectedStudent(student);
+              }}
+            />
+          </LayeredRevealCurtain>
+
+          {/* Depth 4: Architecture Workflow Explorer */}
+          <LayeredRevealCurtain layerIndex={4}>
+            <ScrollTriggeredDemo />
+          </LayeredRevealCurtain>
+
+          {/* Depth 5: Futuristic Scroll-Driven 3D Project Showcase */}
+          <LayeredRevealCurtain layerIndex={5} hasStickyChild>
+            <ProjectsGallery
+              aiSummaries={aiSummaries}
+              aiImages={aiImages}
+              onSelectStudent={setSelectedStudent}
+              onTrackEvent={handleTrackEvent}
+            />
+          </LayeredRevealCurtain>
+
+          {/* Depth 6: Summit Honors & Valedictorian Finale */}
+          <LayeredRevealCurtain layerIndex={6}>
+            <AchievementsSection />
+          </LayeredRevealCurtain>
+        </main>
+
+        {/* Root-Level Overlay Modals & Cookie Banner */}
+        <ProjectDetailModal
+          student={selectedStudent}
+          onClose={() => setSelectedStudent(null)}
+          aiSummaries={aiSummaries}
+          aiImages={aiImages}
+          onSaveAiSummary={(studentId, summary) =>
+            setAiSummaries((prev) => ({ ...prev, [studentId]: summary }))
+          }
+          onSaveAiImage={(studentId, imageUrl) =>
+            setAiImages((prev) => ({ ...prev, [studentId]: imageUrl }))
+          }
+          onTrackEvent={handleTrackEvent}
+        />
+        <ConvocationRsvpModal
+          isOpen={rsvpOpen}
+          onClose={() => setRsvpOpen(false)}
+          onRsvpSuccess={() => handleTrackEvent('rsvp')}
+        />
+        <FeatureModals
+          activeFeature={activeFeature === 'mcp' ? null : activeFeature}
+          onClose={() => setActiveFeature(null)}
+          analyticsStats={analyticsStats}
+          onOpenCookieBanner={() => setReopenCookieBanner(true)}
+        />
+        <McpInspectorModal isOpen={activeFeature === 'mcp'} onClose={() => setActiveFeature(null)} />
+        <CookieBanner
+          forceOpen={reopenCookieBanner}
+          onDismiss={() => setReopenCookieBanner(false)}
+        />
+      </div>
+    </MotionConfig>
   );
 }

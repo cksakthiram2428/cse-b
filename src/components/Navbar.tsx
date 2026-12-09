@@ -1,12 +1,19 @@
 import React, { useState, useEffect } from 'react';
-import { Menu, X } from 'lucide-react';
+import { Menu, X, RotateCcw, Volume2, VolumeX } from 'lucide-react';
 
 interface NavbarProps {
   onOpenRsvp?: () => void;
   onOpenFeature?: (featureKey: string) => void;
+  onReplayCurtain?: () => void;
+  soundEnabled?: boolean;
+  onToggleSound?: () => void;
 }
 
-export const Navbar: React.FC<NavbarProps> = () => {
+export const Navbar: React.FC<NavbarProps> = ({
+  onReplayCurtain,
+  soundEnabled = true,
+  onToggleSound,
+}) => {
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
@@ -84,8 +91,46 @@ export const Navbar: React.FC<NavbarProps> = () => {
           </a>
         </nav>
 
+        {/* Zone 3: Sound & Replay Curtain Controls */}
+        {/* {(onReplayCurtain || onToggleSound) && (
+          <div className="hidden md:flex items-center gap-2.5 shrink-0">
+            {onToggleSound && (
+              <button
+                type="button"
+                onClick={onToggleSound}
+                aria-pressed={soundEnabled}
+                aria-label={soundEnabled ? 'Mute curtain sound effects' : 'Enable curtain sound effects'}
+                title={soundEnabled ? 'Sound On' : 'Sound Muted'}
+                className="p-2 rounded-sm border border-[#F1EDE4]/15 text-[#C4C0B6] hover:text-[#F1EDE4] hover:border-[#e5c158]/50 transition-colors cursor-pointer"
+              >
+                {soundEnabled ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
+              </button>
+            )}
+            {onReplayCurtain && (
+              <button
+                type="button"
+                onClick={onReplayCurtain}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-sm border border-[#e5c158]/40 text-xs font-mono-tabular uppercase tracking-wider text-[#e5c158] hover:bg-[#e5c158]/10 transition-colors cursor-pointer whitespace-nowrap"
+              >
+                <RotateCcw className="w-3.5 h-3.5" />
+                <span>Replay Curtain</span>
+              </button>
+            )}
+          </div>
+        )} */}
+
         {/* Mobile Toggle */}
-        <div className="md:hidden flex items-center">
+        <div className="md:hidden flex items-center gap-2">
+          {/* {onReplayCurtain && (
+            <button
+              type="button"
+              onClick={onReplayCurtain}
+              aria-label="Replay curtain animation"
+              className="p-2 text-[#e5c158] cursor-pointer"
+            >
+              <RotateCcw className="w-4 h-4" />
+            </button>
+          )} */}
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
@@ -127,6 +172,19 @@ export const Navbar: React.FC<NavbarProps> = () => {
           >
             Honors
           </a>
+          {/* {onReplayCurtain && (
+            <button
+              type="button"
+              onClick={() => {
+                setMobileMenuOpen(false);
+                onReplayCurtain();
+              }}
+              className="inline-flex items-center gap-2 text-sm font-mono-tabular uppercase tracking-wider text-[#e5c158] text-left cursor-pointer pt-2 border-t border-[#F1EDE4]/10"
+            >
+              <RotateCcw className="w-4 h-4" />
+              <span>Replay Curtain</span>
+            </button>
+          )} */}
         </div>
       )}
     </header>
