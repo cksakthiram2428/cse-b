@@ -357,12 +357,16 @@ function build3DSculpture(projectId: string, mats: StudioPalette): THREE.Group {
 
     case 'st-03':
     default: {
-      // Advanced Agile-Based Software Management System: 3 ascending smoked-glass sprint planes + cyan helix
-      for (let i = 0; i < 3; i++) {
-        addMesh(group, new THREE.BoxGeometry(1.16 - i * 0.14, 0.065, 0.76), i === 1 ? mats.gold : mats.glass, [-0.55 + i * 0.55, -0.26 + i * 0.36, 0], [0.16, -0.26, 0]);
+      // Photorealistic real-world quantum processor module with titanium heat fins & gold microdie
+      addMesh(group, new THREE.BoxGeometry(1.6, 0.18, 1.2), mats.obsidian, [0, -0.32, 0]);
+      addMesh(group, new THREE.BoxGeometry(1.64, 0.04, 1.24), mats.titanium, [0, -0.21, 0]);
+      for (let i = -3; i <= 3; i++) {
+        addMesh(group, new THREE.BoxGeometry(0.04, 0.32, 1.18), mats.titanium, [i * 0.22, -0.04, 0]);
       }
-      addMesh(group, new THREE.TorusGeometry(0.86, 0.036, 16, 64, Math.PI * 1.35), mats.cyan, [0, 0.24, 0], [0.5, 0.4, 0.3]);
-      addMesh(group, new THREE.SphereGeometry(0.12, 20, 20), mats.violet, [0.55, 0.52, 0.15]);
+      addMesh(group, new THREE.BoxGeometry(0.75, 0.12, 0.75), mats.gold, [0, 0.14, 0]);
+      addMesh(group, new THREE.BoxGeometry(0.42, 0.2, 0.42), mats.glass, [0, 0.34, 0]);
+      addMesh(group, new THREE.TorusGeometry(0.72, 0.035, 16, 64), mats.cyan, [0, 0.14, 0], [Math.PI / 2, 0, 0]);
+      addMesh(group, new THREE.SphereGeometry(0.12, 24, 24), mats.violet, [0, 0.62, 0]);
       break;
     }
   }

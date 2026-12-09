@@ -88,7 +88,7 @@ const RAW_SHOWCASE_ENTRIES: RawShowcaseEntry[] = [
   },
   {
     id: 'sw-03',
-    name: 'Nexus Root AI',
+    name: 'NexusRoute-AI',
     category: 'Software',
     domainCategory: 'Cloud/DevOps',
     status: 'In Progress',
@@ -361,6 +361,7 @@ const RAW_SHOWCASE_ENTRIES: RawShowcaseEntry[] = [
       'A robotic delivery solution designed for automated transportation of goods within controlled environments, campuses, hospitals, and commercial spaces.',
     teamMembers: ['Kaushik S'],
     isSolo: true,
+    imageUrl: hw02DeliveryRoverImg,
   },
   {
     id: 'st-03',

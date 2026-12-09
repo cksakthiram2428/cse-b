@@ -527,35 +527,47 @@ export const ProjectsGallery: React.FC<ProjectsGalleryProps> = ({
                 })}
               </div>
 
-              {/* Scrollable Quick-Jump Project Index (Desktop) */}
+              {/* Overlapping Top-to-Bottom Carousel Bars (Sequence Index Stack) */}
               {totalItems > 0 && (
                 <div className="hidden lg:block mt-4">
-                  <div className="text-[10px] font-mono-tabular uppercase tracking-[0.18em] text-[#94a3b8] mb-1.5">
-                    Sequence Index
+                  <div className="text-[10px] font-mono-tabular uppercase tracking-[0.18em] text-[#94a3b8] mb-2 flex items-center justify-between">
+                    <span>Sequence Index</span>
+                    <span className="text-[#e5c158] font-mono-tabular">{displayCounter}</span>
                   </div>
-                  <div
-                    ref={projectListRef}
-                    className="flex flex-col gap-1 max-h-[18vh] overflow-y-auto pr-1"
-                  >
+                  <div className="relative h-28 w-full overflow-hidden flex flex-col justify-center py-1">
                     {filteredProjects.map((item, idx) => {
-                      const isSelected = idx === safeIndex;
+                      const diff = idx - safeIndex;
+                      if (Math.abs(diff) > 2) return null;
+                      const isSelected = diff === 0;
+                      const translateY = diff * 32;
+                      const scale = isSelected ? 1 : 0.94 - Math.abs(diff) * 0.04;
+                      const opacity = isSelected ? 1 : 0.45 / Math.abs(diff);
+
                       return (
-                        <button
+                        <div
                           key={item.id}
-                          type="button"
-                          data-active={isSelected ? 'true' : 'false'}
                           onClick={() => scrollToProjectIndex(idx)}
-                          className={`flex items-center gap-2 px-2 py-1 rounded text-left text-xs transition-colors cursor-pointer ${
+                          style={{
+                            transform: `translateY(${translateY}px) scale(${scale})`,
+                            zIndex: 10 - Math.abs(diff),
+                            opacity,
+                          }}
+                          className={`absolute inset-x-0 mx-auto px-3 py-2 rounded-xl transition-all duration-300 cursor-pointer flex items-center justify-between border ${
                             isSelected
-                              ? 'bg-[#38bdf8]/16 text-white'
-                              : 'text-[#94a3b8] hover:text-white hover:bg-white/5'
+                              ? 'bg-[#141716]/95 border-[#e5c158]/50 text-white shadow-[0_8px_30px_rgba(0,0,0,0.6)]'
+                              : 'bg-[#0e100f]/70 border-white/10 text-[#94a3b8] hover:text-white hover:border-white/20'
                           }`}
                         >
-                          <span className="font-mono-tabular text-[10px] text-[#e5c158] shrink-0">
-                            {String(idx + 1).padStart(2, '0')}
-                          </span>
-                          <span className="truncate">{item.name}</span>
-                        </button>
+                          <div className="flex items-center gap-2.5 truncate">
+                            <span className="font-mono-tabular text-[10px] text-[#e5c158] shrink-0 font-bold">
+                              {String(idx + 1).padStart(2, '0')}
+                            </span>
+                            <span className="truncate text-xs font-medium">{item.name}</span>
+                          </div>
+                          {isSelected && (
+                            <span className="w-1.5 h-1.5 rounded-full bg-[#38bdf8] shrink-0 animate-pulse" />
+                          )}
+                        </div>
                       );
                     })}
                   </div>
@@ -684,11 +696,7 @@ export const ProjectsGallery: React.FC<ProjectsGalleryProps> = ({
                   )}
 
                   {/* View Project Button */}
-                  <div className="flex items-center justify-between gap-4 pt-3">
-                    <span className="font-mono-tabular text-[11px] text-[#94a3b8]">
-                      Artifact {String(safeIndex + 1).padStart(2, '0')} of{' '}
-                      {String(totalItems).padStart(2, '0')}
-                    </span>
+                  <div className="flex items-center justify-end gap-4 pt-3">
                     <button
                       type="button"
                       onClick={() => handleInspectProject(activeProject.student)}
@@ -722,7 +730,6 @@ export const ProjectsGallery: React.FC<ProjectsGalleryProps> = ({
               />
             </div>
           </div>
-          <span>One scroll per project</span>
         </footer>
       </div>
     </section>
