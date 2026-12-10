@@ -19,13 +19,85 @@ import hw05WearableImg from '../assets/images/showcase_iot_wearable_179680991705
 import hw08DroneWireImg from '../assets/images/drone_wire_detect_1796878456151.jpg';
 import st01AgencyAutomationImg from '../assets/images/proj3d_agency_automation_1796812119991.jpg';
 import st04MedtechHudImg from '../assets/images/showcase_medtech_hud_1796809917164.jpg';
-import meenatchiPhotoImg from '../assets/images/meenatchi_sundharam_1796879024534.jpg';
+import hijasdheenPhotoImg from '../assets/images/members/hijasdheen.jpeg';
+import ikshanaSherinPhotoImg from '../assets/images/members/ikshana_sherin.jpeg';
+import jeevaGPhotoImg from '../assets/images/members/jeeva_g.jpeg';
+import karthikeyanPhotoImg from '../assets/images/members/karthikeyan.jpeg';
+import kaushikPhotoImg from '../assets/images/members/kaushik_s.jpeg';
+import kavineshPhotoImg from '../assets/images/members/kavinesh.jpeg';
+import kaviyarasiPhotoImg from '../assets/images/members/kaviyarasi.jpeg';
+import kishoreGPhotoImg from '../assets/images/members/kishore_g.png';
+import kishoreSPhotoImg from '../assets/images/members/kishore_s.jpeg';
+import kowsickPhotoImg from '../assets/images/members/kowsick_s.jpeg';
+import meenatchiPhotoImg from '../assets/images/members/meenatchi_sundharam_v.jpeg';
+import mohamedAsimPhotoImg from '../assets/images/members/mohamed_asim.jpeg';
+import mohamedBayasPhotoImg from '../assets/images/members/mohamed_bayas_m.jpg';
+import mohamedSanuPhotoImg from '../assets/images/members/mohamed_sanu.jpeg';
+import mohammedSakilPhotoImg from '../assets/images/members/mohammed_sakil.jpeg';
+import mohanPhotoImg from '../assets/images/members/mohan.jpeg';
+import mohanambigaPhotoImg from '../assets/images/members/mohanambiga.jpeg';
+import hashimKhanPhotoImg from '../assets/images/members/muhammed_hashim_khan.jpeg';
+import mukilaPhotoImg from '../assets/images/members/mukila.jpeg';
+import muthuramanPhotoImg from '../assets/images/members/muthuraman.png';
+import nishanthPhotoImg from '../assets/images/members/nishanth_a.jpeg';
+import nivyasriPhotoImg from '../assets/images/members/nivyasri.jpeg';
+import paulJevisonPhotoImg from '../assets/images/members/paul_jevison.jpeg';
+import pavithraPhotoImg from '../assets/images/members/pavithra_r.jpeg';
+import poojaPhotoImg from '../assets/images/members/pooja_s.jpeg';
+import pranavaSaaiPhotoImg from '../assets/images/members/pranava_saai.jpeg';
+import praveenPhotoImg from '../assets/images/members/praveen.jpeg';
+import priyaPhotoImg from '../assets/images/members/priya_s.jpeg';
+import ragamalavigaPhotoImg from '../assets/images/members/ragamalaviga.jpeg';
+import ragulPhotoImg from '../assets/images/members/ragul_v.jpeg';
+import sivaSubramanyamPhotoImg from '../assets/images/members/siva_subramanyam.jpeg';
+import zubairPhotoImg from '../assets/images/members/zubair.jpg';
 
 export const MEMBER_PHOTO_MAP: Record<string, string> = {
+  'hijasdheen': hijasdheenPhotoImg,
+  'ikhana sherin': ikshanaSherinPhotoImg,
+  'ikshana sherin': ikshanaSherinPhotoImg,
+  'jeeva g': jeevaGPhotoImg,
+  'karthikeyan p': karthikeyanPhotoImg,
+  'kaushik s': kaushikPhotoImg,
+  'kavinesh r': kavineshPhotoImg,
+  'kaviyarasi n': kaviyarasiPhotoImg,
+  'kishore g': kishoreGPhotoImg,
+  'kishore s': kishoreSPhotoImg,
+  'kowsick s': kowsickPhotoImg,
   'meenatchisundaram v': meenatchiPhotoImg,
   'meenatchi sundharam v': meenatchiPhotoImg,
-  'meenatchi sundaram v': meenatchiPhotoImg,
   'meenatchisundaram': meenatchiPhotoImg,
+  'mohamed asim a': mohamedAsimPhotoImg,
+  'mohamed bayas m': mohamedBayasPhotoImg,
+  'mohamed bayas': mohamedBayasPhotoImg,
+  'bayas': mohamedBayasPhotoImg,
+  'mohamed sanu k': mohamedSanuPhotoImg,
+  'mohammed sanu k': mohamedSanuPhotoImg,
+  'mohammed sakil a': mohammedSakilPhotoImg,
+  'mohammed sakil': mohammedSakilPhotoImg,
+  'sakil': mohammedSakilPhotoImg,
+  'mohan s': mohanPhotoImg,
+  'mohanambiga s': mohanambigaPhotoImg,
+  'muhammad hashim khan m': hashimKhanPhotoImg,
+  'mukila t': mukilaPhotoImg,
+  'muthuraman c k': muthuramanPhotoImg,
+  'nishanth a': nishanthPhotoImg,
+  'nivyasri b': nivyasriPhotoImg,
+  'paul jevison j s': paulJevisonPhotoImg,
+  'paul jevison': paulJevisonPhotoImg,
+  'pavithra r': pavithraPhotoImg,
+  'pooja s': poojaPhotoImg,
+  'pranava saai s': pranavaSaaiPhotoImg,
+  'praveen m': praveenPhotoImg,
+  'priya k': priyaPhotoImg,
+  'priya s': priyaPhotoImg,
+  'ragamalaviga rs': ragamalavigaPhotoImg,
+  'ragul v': ragulPhotoImg,
+  'ragul': ragulPhotoImg,
+  'sivasubramaniyum': sivaSubramanyamPhotoImg,
+  'siva subramanyam p': sivaSubramanyamPhotoImg,
+  'siva subramanyam': sivaSubramanyamPhotoImg,
+  'mohamed zubair k': zubairPhotoImg,
 };
 
 export type ShowcaseFilterCategory = 'All Projects' | ShowcaseCategory;
@@ -261,6 +333,27 @@ const RAW_SHOWCASE_ENTRIES: RawShowcaseEntry[] = [
       'Used to convert sign languages into text and voice in local and regional languages.',
     teamMembers: ['Kishore S'],
   },
+  {
+    id: 'sw-19',
+    name: 'College Complaint Management System',
+    category: 'Software',
+    domainCategory: 'Cloud/DevOps',
+    status: 'Completed',
+    description:
+      'The College Complaint Management System is a web-based platform that allows students to submit complaints related to academics, infrastructure, hostels, and other college facilities. It helps college administrators assign, track, and resolve complaints efficiently while keeping students updated on their status.',
+    teamMembers: ['Siva Subramanyam P', 'Jeeva G', 'Nishanth A', 'Mohamed Bayas M'],
+  },
+  {
+    id: 'sw-20',
+    name: 'BOQ – Bill of Quantities',
+    category: 'Software',
+    domainCategory: 'Cloud/DevOps',
+    status: 'Completed',
+    description:
+      'ASBC BOQ – Construction Management System is an offline construction management application developed using React, Node.js, and TypeScript to prepare, manage, and track Bills of Quantities (BOQ). It provides features for product management, supplier management, document storage, BOQ creation, automatic cost calculation, and PDF printing.',
+    teamMembers: ['Mohammed Sakil A'],
+    isSolo: true,
+  },
 
   // =========================================================================
   // HARDWARE PROJECTS (7 from Hardware_and_Startup_Project_Descriptions.pdf)
@@ -344,21 +437,20 @@ const RAW_SHOWCASE_ENTRIES: RawShowcaseEntry[] = [
       'An assistive communication system designed to convert digital information into Braille-based output, enabling accessible one-way communication for visually impaired individuals.',
     teamMembers: ['Muhammad Hashim Khan M', 'Mohamed Sanu K'],
   },
+  // =========================================================================
+  // STARTUP PROJECTS
+  // =========================================================================
   {
     id: 'hw-08',
     name: 'Drone Based Thin Wire Detection System',
-    category: 'Hardware',
+    category: 'Startup',
     domainCategory: 'Robotics',
     status: 'In Progress',
     description:
       'The drone-based thin wire detection system is a hardware + AI project that uses a flying drone equipped with a camera and computer vision technology to identify thin wires such as electrical cables, communication lines, and other obstacles. The main purpose is to prevent drone collisions with thin wires and improve safety.',
-    teamMembers: ['Siva Subramanyam P', 'Kishore S'],
+    teamMembers: ['Siva Subramanyam P', 'Kishore S', 'Jeeva G'],
     imageUrl: hw08DroneWireImg,
   },
-
-  // =========================================================================
-  // STARTUP PROJECTS (4 from Hardware_and_Startup_Project_Descriptions.pdf)
-  // =========================================================================
   {
     id: 'st-01',
     name: 'Agency Automation',
