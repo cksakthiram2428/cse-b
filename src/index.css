@@ -157,6 +157,23 @@ html.high-contrast .liquid-glass-subtle {
   }
 }
 
+html.reduce-motion {
+  scroll-behavior: auto;
+}
+html.reduce-motion *,
+html.reduce-motion *::before,
+html.reduce-motion *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+}
+
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid #e5c158;
+  outline-offset: 2px;
+}
+
 /* Custom Scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
@@ -225,3 +242,18 @@ html.high-contrast .liquid-glass-subtle {
     drop-shadow(0 0 28px rgba(255, 244, 196, 0.25));
   animation: innerTextLightUp 4.2s ease-in-out infinite;
 }
+
+/* Pulse-to-confirm tactile feedback ring */
+@keyframes uxConfirmPulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(229, 193, 88, 0.55);
+  }
+  100% {
+    box-shadow: 0 0 0 10px rgba(229, 193, 88, 0);
+  }
+}
+
+.ux-confirm-pulse {
+  animation: uxConfirmPulse 360ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+

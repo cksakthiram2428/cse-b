@@ -14,6 +14,7 @@ export interface ShowcaseSequenceState {
   totalItems: number;
   stepNonce: number;
   stepDirection: 1 | -1;
+  navSource: 'scroll' | 'button';
   openAmount: number;
   revealAmount: number;
   holderRotY: number;
@@ -198,9 +199,18 @@ export const ProjectsShowcase3D: React.FC<ProjectsShowcase3DProps> = ({
 
     const width = container.clientWidth || window.innerWidth;
     const height = container.clientHeight || window.innerHeight;
+    const initialAspect = width / Math.max(1, height);
+    const initialIsWide = width >= 1024;
+    let baseCameraZ = initialIsWide
+      ? initialAspect < 1.35
+        ? Math.min(10.6, 7.6 * (1.35 / Math.max(0.76, initialAspect)))
+        : 7.6
+      : initialAspect < 0.95
+      ? Math.min(8.2, 6.85 * (0.95 / Math.max(0.74, initialAspect)))
+      : 6.85;
 
-    const camera = new THREE.PerspectiveCamera(44, width / height, 0.1, 100);
-    camera.position.set(0, 0.65, 7.6);
+    const camera = new THREE.PerspectiveCamera(44, initialAspect, 0.1, 100);
+    camera.position.set(0, 0.65, baseCameraZ);
     camera.lookAt(0, 0.05, 0);
 
     const pixelRatio = isSoftwareGl ? 1 : Math.min(window.devicePixelRatio, 2);
@@ -961,15 +971,27 @@ export const ProjectsShowcase3D: React.FC<ProjectsShowcase3DProps> = ({
 
     const onResize = () => {
       if (!container) return;
-      const w = container.clientWidth || window.innerWidth;
-      const h = container.clientHeight || window.innerHeight;
-      camera.aspect = w / h;
+      const w = Math.max(1, container.clientWidth || window.innerWidth);
+      const h = Math.max(1, container.clientHeight || window.innerHeight);
+      const nextAspect = w / h;
+      const nextIsWide = w >= 1024;
+      baseCameraZ = nextIsWide
+        ? nextAspect < 1.35
+          ? Math.min(10.6, 7.6 * (1.35 / Math.max(0.76, nextAspect)))
+          : 7.6
+        : nextAspect < 0.95
+        ? Math.min(8.2, 6.85 * (0.95 / Math.max(0.74, nextAspect)))
+        : 6.85;
+      camera.aspect = nextAspect;
       camera.updateProjectionMatrix();
       const nextRatio = isSoftwareGl ? 1 : Math.min(window.devicePixelRatio, 2);
       renderer.setPixelRatio(nextRatio);
       renderer.setSize(w, h);
     };
     window.addEventListener('resize', onResize);
+    const resizeObserver =
+      typeof ResizeObserver !== 'undefined' ? new ResizeObserver(onResize) : null;
+    resizeObserver?.observe(container);
 
     // Smoothed carousel pop-out & damping state
     let smoothedOpen = 0.85;
@@ -978,6 +1000,7 @@ export const ProjectsShowcase3D: React.FC<ProjectsShowcase3DProps> = ({
     let lastStepNonce = -1;
     let popProgress = 1;
     let activeDir: 1 | -1 = 1;
+    let activeNavSource: 'scroll' | 'button' = 'scroll';
     let hasOutgoing = false;
     let frameId = 0;
     const clock = new THREE.Clock();
@@ -1027,6 +1050,7 @@ export const ProjectsShowcase3D: React.FC<ProjectsShowcase3DProps> = ({
           hasOutgoing = true;
         }
         activeDir = seq.stepDirection || 1;
+        activeNavSource = seq.navSource ?? 'scroll';
         lastStepNonce = seq.stepNonce;
         popProgress = prefersReducedMotion ? 1 : 0;
 
@@ -1047,7 +1071,7 @@ export const ProjectsShowcase3D: React.FC<ProjectsShowcase3DProps> = ({
       }
 
       if (popProgress < 1) {
-        popProgress = Math.min(1, popProgress + delta / 0.46);
+        popProgress = Math.min(1, popProgress + delta / 0.34);
       }
 
       // Exponential ease-out + delicate mid-pop bloom curve
@@ -1121,33 +1145,41 @@ export const ProjectsShowcase3D: React.FC<ProjectsShowcase3DProps> = ({
       holoDiscMat.uniforms.uEnergy.value = 0.7 + midPulse * 0.3;
       beamConeMat.uniforms.uTime.value = elapsed;
 
-      // Active Carousel Card: pops smoothly straight out from the glowing middle core
-      const projZ = THREE.MathUtils.lerp(0.06, 2.28, popEase);
-      const projScale = THREE.MathUtils.lerp(0.18, 1.0, popEase) + midPulse * 0.038;
-      const projX = THREE.MathUtils.lerp(activeDir * 0.22, 0, popEase);
-      const projY = 0.18 + floatY * 0.45;
+      // Active Carousel Card: larger on mobile for crisp readability, straight depth reveal on button nav
+      const isButtonNav = activeNavSource === 'button';
+      const mobileCardBoost = isWideScreen ? 1.0 : 1.46;
+      const targetProjZ = isWideScreen ? 2.28 : 2.54;
+      const projZ = THREE.MathUtils.lerp(isButtonNav ? 1.15 : 0.06, targetProjZ, popEase);
+      const projScale =
+        (THREE.MathUtils.lerp(isButtonNav ? 0.72 : 0.18, 1.0, popEase) +
+          midPulse * (isButtonNav ? 0.015 : 0.038)) *
+        mobileCardBoost;
+      const projX = isButtonNav ? 0 : THREE.MathUtils.lerp(activeDir * 0.22, 0, popEase);
+      const projY = (isWideScreen ? 0.18 : 0.24) + floatY * 0.45;
       projectionGroup.position.set(projX, projY, projZ);
       projectionGroup.scale.setScalar(projScale);
       projectionGroup.rotation.y =
-        THREE.MathUtils.lerp(activeDir * 0.36, 0, popEase) + pointerX * 0.07;
+        (isButtonNav ? 0 : THREE.MathUtils.lerp(activeDir * 0.36, 0, popEase)) + pointerX * 0.07;
       projectionGroup.rotation.x = -pointerY * 0.05;
       projectionGroup.visible = true;
 
       projMat.uniforms.uOpacity.value = Math.min(1, popProgress * 2.8);
       projMat.uniforms.uTime.value = elapsed;
 
-      // Outgoing Carousel Card: glides smoothly sideways & recedes into depth so zero gap occurs
+      // Outgoing Carousel Card: glides cleanly without axial spin on button nav
       if (hasOutgoing && popProgress < 0.76) {
         const outT = Math.min(1, popProgress / 0.76);
         const outEase = 1 - Math.pow(1 - outT, 2.6);
         outgoingGroup.visible = true;
         outgoingGroup.position.set(
-          -activeDir * outEase * 2.05,
-          0.18 + floatY * 0.35 - outEase * 0.08,
-          THREE.MathUtils.lerp(2.28, 0.48, outEase)
+          isButtonNav ? 0 : -activeDir * outEase * 2.05,
+          (isWideScreen ? 0.18 : 0.24) + floatY * 0.35 - (isButtonNav ? 0 : outEase * 0.08),
+          THREE.MathUtils.lerp(targetProjZ, isButtonNav ? 0.95 : 0.48, outEase)
         );
-        outgoingGroup.scale.setScalar(THREE.MathUtils.lerp(1.0, 0.48, outEase));
-        outgoingGroup.rotation.y = -activeDir * outEase * 0.56 + pointerX * 0.04;
+        outgoingGroup.scale.setScalar(
+          THREE.MathUtils.lerp(1.0, isButtonNav ? 0.72 : 0.48, outEase) * mobileCardBoost
+        );
+        outgoingGroup.rotation.y = (isButtonNav ? 0 : -activeDir * outEase * 0.56) + pointerX * 0.04;
         outgoingGroup.rotation.x = -pointerY * 0.04;
         outgoingMat.uniforms.uOpacity.value = 1.0 - outEase;
         outgoingMat.uniforms.uTime.value = elapsed;
@@ -1163,6 +1195,7 @@ export const ProjectsShowcase3D: React.FC<ProjectsShowcase3DProps> = ({
       // Gentle camera parallax
       camera.position.x = THREE.MathUtils.damp(camera.position.x, pointerX * 0.25, 4, delta);
       camera.position.y = THREE.MathUtils.damp(camera.position.y, 0.65 - pointerY * 0.18, 4, delta);
+      camera.position.z = THREE.MathUtils.damp(camera.position.z, baseCameraZ, 5, delta);
       camera.lookAt(smoothedStageX * 0.45, 0.05, 0);
 
       renderer.render(scene, camera);
@@ -1178,6 +1211,7 @@ export const ProjectsShowcase3D: React.FC<ProjectsShowcase3DProps> = ({
 
     return () => {
       observer?.disconnect();
+      resizeObserver?.disconnect();
       window.dispatchEvent(
         new CustomEvent('apex:showcase-visibility', { detail: { active: false } })
       );

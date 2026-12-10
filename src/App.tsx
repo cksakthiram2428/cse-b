@@ -13,6 +13,7 @@ import { McpInspectorModal } from './components/McpInspectorModal';
 import { LayeredRevealCurtain } from './components/ScrollMotionPrimitives';
 import { ProjectDetailModal } from './components/ProjectDetailModal';
 import { LaunchScreen, CurtainStage } from './components/LaunchScreen';
+import { MobileAccessibilityBar } from './components/MobileAccessibilityBar';
 import { playCurtainCloseSound, playCurtainOpenSound } from './utils/curtainSound';
 import { Student } from './types';
 import './styles/curtain.css';
@@ -224,7 +225,7 @@ export default function App() {
         />
 
         {/* Main Content Wrapper */}
-        <main className="relative z-10 isolate">
+        <main id="main-content" className="relative z-10 isolate">
           {/* Depth 1: Spacious Editorial Hero */}
           <LayeredRevealCurtain layerIndex={1} ready={heroReady} className="border-t-0">
             <Hero
@@ -289,6 +290,7 @@ export default function App() {
           analyticsStats={analyticsStats}
         />
         <McpInspectorModal isOpen={activeFeature === 'mcp'} onClose={() => setActiveFeature(null)} />
+        {curtainStage === 'opened' && <MobileAccessibilityBar />}
       </div>
     </MotionConfig>
   );

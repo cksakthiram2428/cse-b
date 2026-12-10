@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import { Student } from '../types';
 import {
   Sparkles,
@@ -9,7 +10,6 @@ import {
   CheckCircle2,
   X,
 } from 'lucide-react';
-import { StudentMonogram } from './StudentMonogram';
 import { getCached3DProjectImage, request3DProjectImage } from '../three/showcaseFallback3D';
 import { MemberPortraitCard } from './MemberPortraitCard';
 
@@ -29,39 +29,70 @@ export const ProjectDetailModal: React.FC<ProjectDetailModalProps> = ({
   aiSummaries,
   aiImages,
 }) => {
-  if (!student) return null;
+  const closeBtnRef = useRef<HTMLButtonElement>(null);
 
-  const teamList = student.project.teamMembers ?? [];
+  useEffect(() => {
+    if (!student) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    const focusTimer = window.setTimeout(() => closeBtnRef.current?.focus(), 40);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      window.clearTimeout(focusTimer);
+    };
+  }, [student, onClose]);
+
+  const teamList = student?.project.teamMembers ?? [];
   const hasTeamMembers = teamList.length > 0;
   const fallback3DUrl =
-    !aiImages[student.id] && !student.project.imageUrl
+    student && !aiImages[student.id] && !student.project.imageUrl
       ? (getCached3DProjectImage(student.id) ?? request3DProjectImage(student.id, true))?.dataUrl
       : '';
-  const mediaSrc = aiImages[student.id] || student.project.imageUrl || fallback3DUrl || '';
-  const hasCitation = Boolean(aiSummaries[student.id] || student.project.aiSummary);
-  const hasTech = student.project.technologies.length > 0;
-  const hasHonorsOrPlans = student.honors.length > 0 || Boolean(student.futurePlans);
+  const mediaSrc = student
+    ? aiImages[student.id] || student.project.imageUrl || fallback3DUrl || ''
+    : '';
+  const hasCitation = Boolean(student && (aiSummaries[student.id] || student.project.aiSummary));
+  const hasTech = Boolean(student && student.project.technologies.length > 0);
+  const hasHonorsOrPlans = Boolean(
+    student && (student.honors.length > 0 || Boolean(student.futurePlans))
+  );
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="modal-project-title"
-      onClick={(e) => {
-        if (e.target === e.currentTarget) {
-          onClose();
-        }
-      }}
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0e100f]/90 backdrop-blur-md"
-    >
-      <div className="relative w-full max-w-3xl rounded-2xl bg-[#0e100f]/40 backdrop-blur-3xl p-6 sm:p-8 max-h-[90vh] overflow-y-auto shadow-[0_24px_80px_rgba(0,0,0,0.85)] border border-white/10">
-        <button
-          onClick={onClose}
-          aria-label="Close project details"
-          className="absolute top-6 right-6 p-2 rounded-full bg-white/5 hover:bg-white/15 text-[#fffce1] hover:text-[#d4af37] transition-colors cursor-pointer"
+    <AnimatePresence>
+      {student && (
+        <motion.div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="modal-project-title"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.18 }}
+          onClick={(e) => {
+            if (e.target === e.currentTarget) {
+              onClose();
+            }
+          }}
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0e100f]/90 backdrop-blur-md"
         >
-          <X className="w-5 h-5" />
-        </button>
+          <motion.div
+            initial={{ opacity: 0, scale: 0.94, y: 16 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.96, y: 12 }}
+            transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+            className="relative w-full max-w-3xl rounded-2xl bg-[#0e100f]/60 backdrop-blur-3xl p-5 sm:p-8 max-h-[90vh] overflow-y-auto shadow-[0_24px_80px_rgba(0,0,0,0.85)] border border-white/10"
+          >
+            <button
+              ref={closeBtnRef}
+              type="button"
+              onClick={onClose}
+              aria-label="Close project details"
+              className="min-w-[44px] min-h-[44px] flex items-center justify-center absolute top-4 right-4 sm:top-6 sm:right-6 rounded-full bg-white/8 hover:bg-white/18 active:scale-95 text-[#fffce1] hover:text-[#d4af37] transition-all cursor-pointer"
+            >
+              <X className="w-5 h-5" />
+            </button>
 
         {/* Modal Header */}
         <div className="mb-6 pr-10">
@@ -244,14 +275,16 @@ export const ProjectDetailModal: React.FC<ProjectDetailModalProps> = ({
               href={student.project.githubUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="py-2.5 bg-transparent text-white hover:text-[#e5c158] font-semibold text-xs uppercase tracking-wider flex items-center gap-2 transition-colors"
+              className="min-h-[44px] py-2.5 bg-transparent text-white hover:text-[#e5c158] font-semibold text-xs uppercase tracking-wider flex items-center gap-2 transition-colors"
             >
               <Github className="w-4 h-4" />
               Source Code
             </a>
           </div>
         )}
-      </div>
-    </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 };

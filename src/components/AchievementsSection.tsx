@@ -6,7 +6,7 @@ export const AchievementsSection: React.FC = () => {
     <section
       id="thank-you"
       aria-label="Thank You"
-      className="min-h-[68vh] pt-40 sm:pt-56 pb-16 sm:pb-24 px-6 sm:px-10 lg:px-14 max-w-[1400px] mx-auto relative text-center flex flex-col items-center justify-end"
+      className="min-h-[52vh] sm:min-h-[68vh] pt-20 sm:pt-48 pb-16 sm:pb-24 px-4 sm:px-10 lg:px-14 max-w-[1400px] mx-auto relative text-center flex flex-col items-center justify-end"
     >
       <LineByLineReveal
         as="h2"

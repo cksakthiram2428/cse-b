@@ -21,10 +21,10 @@ export const Hero: React.FC<HeroProps> = ({
   ready = true,
 }) => {
   return (
-    <section className="relative min-h-screen flex flex-col justify-center pt-28 sm:pt-32 pb-20 px-6 sm:px-10 lg:px-14 max-w-[1400px] mx-auto">
+    <section className="relative min-h-[100dvh] flex flex-col justify-center pt-24 sm:pt-28 pb-12 sm:pb-16 lg:pb-20 px-4 sm:px-8 lg:px-14 max-w-[1400px] mx-auto">
       {/* Main Editorial Split: Spacious Display Typography Left, Lead Logo Right */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-center">
-        <div className="lg:col-span-7 relative z-20 flex flex-col justify-center">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-10 lg:gap-14 items-center">
+        <div className="lg:col-span-7 relative z-20 flex flex-col justify-center text-center lg:text-left items-center lg:items-start">
           <LineByLineReveal
             as="h1"
             immediate
@@ -36,18 +36,18 @@ export const Hero: React.FC<HeroProps> = ({
             ]}
             accentWord="Future"
             accentColor="#e0b536"
-            className="text-[clamp(2.85rem,6vw,5.4rem)] font-bold tracking-[-0.03em] leading-[1.01] mb-8"
+            className="text-[clamp(2.1rem,8.5vw,5.4rem)] font-bold tracking-[-0.03em] leading-[1.03] mb-6 sm:mb-8"
           />
 
           <ParallaxDepthLayer offsetRange={[-8, 8]}>
-            <div className="layer-meta flex flex-wrap items-center gap-4">
+            <div className="layer-meta flex flex-wrap items-center justify-center lg:justify-start gap-3 sm:gap-4">
               <Button
                 variant="filled"
                 tint="#e0b836"
                 size="lg"
                 onClick={onExploreProjects}
                 style={{ color: '#ffffff', backgroundColor: '#e0b836' }}
-                className="text-xs uppercase tracking-[0.12em] font-semibold"
+                className="min-h-[44px] text-xs uppercase tracking-[0.12em] font-semibold"
               >
                 Explore Projects
                 <ArrowRight className="w-4 h-4" />
@@ -56,7 +56,7 @@ export const Hero: React.FC<HeroProps> = ({
                 variant="glass"
                 size="lg"
                 onClick={onReloadCurtain}
-                className="text-xs uppercase tracking-[0.12em] font-semibold"
+                className="min-h-[44px] text-xs uppercase tracking-[0.12em] font-semibold"
               >
                 Reload Curtain
                 <RotateCcw className="w-4 h-4" />
@@ -66,7 +66,7 @@ export const Hero: React.FC<HeroProps> = ({
         </div>
 
         {/* Clean Lead Logo */}
-        <div className="lg:col-span-5 relative z-10">
+        <div className="lg:col-span-5 relative z-10 w-full max-w-[300px] sm:max-w-[380px] lg:max-w-none mx-auto">
           <div className="relative aspect-[16/10] w-full overflow-hidden border-0 bg-transparent">
             <img
               src="/assets/aistudio/nexora_logo_transparent.png"
