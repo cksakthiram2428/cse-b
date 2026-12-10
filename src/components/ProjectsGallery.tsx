@@ -36,12 +36,21 @@ export const ProjectsGallery: React.FC<ProjectsGalleryProps> = ({
 }) => {
   const [selectedCategory, setSelectedCategory] = useState<ShowcaseFilterCategory>('All Projects');
   const [activeIndex, setActiveIndex] = useState<number>(0);
-  const [memberOffset, setMemberOffset] = useState<number>(0);
   const [rendered3DImages, setRendered3DImages] = useState<Record<string, string>>({});
 
   const sectionRef = useRef<HTMLElement>(null);
   const projectListRef = useRef<HTMLDivElement>(null);
+  const membersScrollRef = useRef<HTMLDivElement>(null);
+  const [canScrollMembersLeft, setCanScrollMembersLeft] = useState<boolean>(false);
+  const [canScrollMembersRight, setCanScrollMembersRight] = useState<boolean>(false);
   const prefersReducedMotion = Boolean(useReducedMotion());
+
+  const checkMembersScroll = useCallback(() => {
+    const el = membersScrollRef.current;
+    if (!el) return;
+    setCanScrollMembersLeft(el.scrollLeft > 6);
+    setCanScrollMembersRight(el.scrollLeft < el.scrollWidth - el.clientWidth - 6);
+  }, []);
 
   const counts = useMemo(() => getShowcaseCounts(SHOWCASE_PROJECTS), []);
 
@@ -55,8 +64,13 @@ export const ProjectsGallery: React.FC<ProjectsGalleryProps> = ({
   const activeProject = filteredProjects[safeIndex] ?? null;
 
   useEffect(() => {
-    setMemberOffset(0);
-  }, [activeProject?.id]);
+    const el = membersScrollRef.current;
+    if (el) {
+      el.scrollTo({ left: 0, behavior: 'instant' });
+      const timer = window.setTimeout(checkMembersScroll, 70);
+      return () => window.clearTimeout(timer);
+    }
+  }, [activeProject?.id, checkMembersScroll]);
 
   // Refs for instant, zero-lag 1-scroll carousel state synchronization
   const activeIndexRef = useRef<number>(0);
@@ -613,14 +627,10 @@ export const ProjectsGallery: React.FC<ProjectsGalleryProps> = ({
 
           {/* Center Zone: Unobstructed Viewing Aperture for the 3D Crystalline Holder */}
           <div className="hidden lg:block lg:col-span-5 h-full relative">
-            {/* Center-Bottom Team Members Carousel Row */}
+            {/* Center-Bottom Team Members Display */}
             {activeProject && activeProject.teamMembers.length > 0 && (() => {
               const members = activeProject.teamMembers;
-              const maxVisible = 4;
-              const maxOffset = Math.max(0, members.length - maxVisible);
-              const clampedOffset = Math.min(memberOffset, maxOffset);
-              const visibleMembers = members.slice(clampedOffset, clampedOffset + maxVisible);
-              const canPage = members.length > maxVisible;
+              const hasMoreThanFour = members.length > 4;
 
               return (
                 <div className="absolute inset-x-[-18px] bottom-3 pointer-events-auto flex flex-col items-center justify-center z-20">
@@ -629,35 +639,56 @@ export const ProjectsGallery: React.FC<ProjectsGalleryProps> = ({
                     <span className="drop-shadow-[0_1px_4px_rgba(0,0,0,0.9)]">Team Members</span>
                     <div className="h-[1px] w-14 bg-gradient-to-l from-transparent to-[#e5c158]/70" />
                   </div>
-                  <div className="flex items-center justify-center gap-3">
-                    {canPage && (
+                  <div className="flex items-center justify-center gap-2.5 w-full">
+                    {hasMoreThanFour && (
                       <button
                         type="button"
-                        onClick={() => setMemberOffset((prev) => Math.max(0, prev - 1))}
-                        disabled={clampedOffset === 0}
-                        aria-label="Previous team members"
-                        className="w-7 h-7 rounded-full bg-black/65 border border-white/20 text-white flex items-center justify-center hover:bg-white/20 disabled:opacity-30 transition-colors cursor-pointer text-sm shrink-0"
+                        onClick={() => {
+                          membersScrollRef.current?.scrollBy({ left: -110, behavior: 'smooth' });
+                          window.setTimeout(checkMembersScroll, 320);
+                        }}
+                        disabled={!canScrollMembersLeft}
+                        aria-label="Scroll team members left"
+                        className="w-7 h-7 rounded-full bg-black/65 border border-white/20 text-white flex items-center justify-center hover:bg-white/20 disabled:opacity-30 transition-all cursor-pointer text-sm shrink-0"
                       >
                         ‹
                       </button>
                     )}
-                    <div className="flex items-center justify-center gap-3">
-                      {visibleMembers.map((member, mIdx) => (
-                        <MemberPortraitCard
+                    <div
+                      ref={hasMoreThanFour ? membersScrollRef : undefined}
+                      onScroll={hasMoreThanFour ? checkMembersScroll : undefined}
+                      className={
+                        hasMoreThanFour
+                          ? 'flex items-center gap-3 overflow-x-auto scroll-smooth snap-x snap-mandatory py-2 px-1 max-w-[428px] xl:max-w-[454px] team-members-scroll'
+                          : 'flex items-center justify-center gap-3 py-2 px-1'
+                      }
+                      style={{
+                        scrollbarWidth: hasMoreThanFour ? 'thin' : 'none',
+                      }}
+                    >
+                      {members.map((member, mIdx) => (
+                        <div
                           key={`${activeProject.id}-${member}`}
-                          name={member}
-                          index={clampedOffset + mIdx}
-                          size="showcase"
-                        />
+                          className={hasMoreThanFour ? 'snap-start shrink-0' : 'shrink-0'}
+                        >
+                          <MemberPortraitCard
+                            name={member}
+                            index={mIdx}
+                            size="showcase"
+                          />
+                        </div>
                       ))}
                     </div>
-                    {canPage && (
+                    {hasMoreThanFour && (
                       <button
                         type="button"
-                        onClick={() => setMemberOffset((prev) => Math.min(maxOffset, prev + 1))}
-                        disabled={clampedOffset >= maxOffset}
-                        aria-label="Next team members"
-                        className="w-7 h-7 rounded-full bg-black/65 border border-white/20 text-white flex items-center justify-center hover:bg-white/20 disabled:opacity-30 transition-colors cursor-pointer text-sm shrink-0"
+                        onClick={() => {
+                          membersScrollRef.current?.scrollBy({ left: 110, behavior: 'smooth' });
+                          window.setTimeout(checkMembersScroll, 320);
+                        }}
+                        disabled={!canScrollMembersRight}
+                        aria-label="Scroll team members right"
+                        className="w-7 h-7 rounded-full bg-black/65 border border-white/20 text-white flex items-center justify-center hover:bg-white/20 disabled:opacity-30 transition-all cursor-pointer text-sm shrink-0"
                       >
                         ›
                       </button>

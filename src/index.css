@@ -172,3 +172,22 @@ html.high-contrast .liquid-glass-subtle {
 ::-webkit-scrollbar-thumb:hover {
   background: #F1EDE4;
 }
+
+/* Sleek HUD Scrollbar for Team Members Carousel */
+.team-members-scroll {
+  scrollbar-color: rgba(229, 193, 88, 0.45) rgba(255, 255, 255, 0.05);
+}
+.team-members-scroll::-webkit-scrollbar {
+  height: 3px;
+}
+.team-members-scroll::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 9999px;
+}
+.team-members-scroll::-webkit-scrollbar-thumb {
+  background: rgba(229, 193, 88, 0.5);
+  border-radius: 9999px;
+}
+.team-members-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(229, 193, 88, 0.85);
+}

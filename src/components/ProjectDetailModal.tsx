@@ -147,10 +147,23 @@ export const ProjectDetailModal: React.FC<ProjectDetailModalProps> = ({
 
           {hasTeamMembers && (
             <div>
-              <h4 className="text-xs sm:text-sm font-bold uppercase tracking-[0.18em] text-[#e5c158] mb-3">
-                Team Members
-              </h4>
-              <div className="flex flex-wrap items-center gap-3.5">
+              <div className="flex items-center justify-between gap-2 mb-3">
+                <h4 className="text-xs sm:text-sm font-bold uppercase tracking-[0.18em] text-[#e5c158]">
+                  Team Members
+                </h4>
+                {teamList.length > 4 && (
+                  <span className="text-[11px] font-mono-tabular uppercase tracking-wider text-[#94a3b8]">
+                    Scroll horizontally →
+                  </span>
+                )}
+              </div>
+              <div
+                className={
+                  teamList.length > 4
+                    ? 'flex items-center gap-3.5 overflow-x-auto scroll-smooth py-2 px-1 team-members-scroll'
+                    : 'flex flex-wrap items-center gap-3.5'
+                }
+              >
                 {teamList.map((member, mIdx) => (
                   <MemberPortraitCard
                     key={member}
