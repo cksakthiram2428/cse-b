@@ -8,12 +8,12 @@ import {
 import { ArrowUpRight, ChevronLeft, ChevronRight, Users } from 'lucide-react';
 import { Student } from '../types';
 import {
-  MEMBER_PHOTO_MAP,
   SHOWCASE_CATEGORIES,
   SHOWCASE_PROJECTS,
   ShowcaseFilterCategory,
   getShowcaseCounts,
 } from '../data/showcaseProjects';
+import { MemberPortraitCard } from './MemberPortraitCard';
 import { ProjectsShowcase3D, ShowcaseSequenceState } from './ProjectsShowcase3D';
 import {
   getCached3DProjectImage,
@@ -36,6 +36,7 @@ export const ProjectsGallery: React.FC<ProjectsGalleryProps> = ({
 }) => {
   const [selectedCategory, setSelectedCategory] = useState<ShowcaseFilterCategory>('All Projects');
   const [activeIndex, setActiveIndex] = useState<number>(0);
+  const [memberOffset, setMemberOffset] = useState<number>(0);
   const [rendered3DImages, setRendered3DImages] = useState<Record<string, string>>({});
 
   const sectionRef = useRef<HTMLElement>(null);
@@ -52,6 +53,10 @@ export const ProjectsGallery: React.FC<ProjectsGalleryProps> = ({
   const totalItems = filteredProjects.length;
   const safeIndex = Math.min(activeIndex, Math.max(0, totalItems - 1));
   const activeProject = filteredProjects[safeIndex] ?? null;
+
+  useEffect(() => {
+    setMemberOffset(0);
+  }, [activeProject?.id]);
 
   // Refs for instant, zero-lag 1-scroll carousel state synchronization
   const activeIndexRef = useRef<number>(0);
@@ -607,59 +612,60 @@ export const ProjectsGallery: React.FC<ProjectsGalleryProps> = ({
           </aside>
 
           {/* Center Zone: Unobstructed Viewing Aperture for the 3D Crystalline Holder */}
-          <div className="hidden lg:block lg:col-span-5 h-full relative" aria-hidden="true">
+          <div className="hidden lg:block lg:col-span-5 h-full relative">
             {/* Center-Bottom Team Members Carousel Row */}
-            {activeProject && activeProject.teamMembers.length > 0 && (
-              <div className="absolute inset-x-0 bottom-4 pointer-events-auto flex flex-col items-center justify-center z-20">
-                <div className="flex items-center gap-3 text-xs font-mono-tabular uppercase tracking-[0.2em] text-[#e5c158] mb-2.5">
-                  <div className="h-[1px] w-10 bg-gradient-to-r from-transparent to-[#e5c158]/50" />
-                  <span>Team Members</span>
-                  <div className="h-[1px] w-10 bg-gradient-to-l from-transparent to-[#e5c158]/50" />
-                </div>
-                <div className="flex items-center gap-5">
-                  <button
-                    onClick={() => {}}
-                    aria-label="Previous team member"
-                    className="w-7 h-7 rounded-full bg-black/60 border border-white/20 text-white flex items-center justify-center hover:bg-white/20 transition-colors cursor-pointer text-xs"
-                  >
-                    ‹
-                  </button>
-                  <div className="flex items-center gap-4">
-                    {activeProject.teamMembers.map((member, mIdx) => {
-                      const roles = ['Developer', 'AI Engineer', 'Hardware Lead', 'UI/UX Designer', 'Systems Lead'];
-                      const role = roles[mIdx % roles.length];
-                      const photoUrl = MEMBER_PHOTO_MAP[member.toLowerCase().trim()];
-                      return (
-                        <div key={member} className="flex flex-col items-center text-center max-w-[100px]">
-                          <div className="w-18 h-18 rounded-full p-0.5 bg-gradient-to-tr from-[#38bdf8] via-[#8b5cf6] to-[#e5c158] shadow-[0_0_24px_rgba(56,189,248,0.35)] mb-1.5 flex items-center justify-center bg-[#0e100f] overflow-hidden">
-                            {photoUrl ? (
-                              <img
-                                src={photoUrl}
-                                alt={member}
-                                className="w-full h-full rounded-full object-cover"
-                              />
-                            ) : (
-                              <div className="w-full h-full rounded-full bg-[#141716] flex items-center justify-center text-white font-display font-bold text-sm tracking-wider">
-                                {member.split(' ').map(n => n[0]).join('').slice(0, 2)}
-                              </div>
-                            )}
-                          </div>
-                          <p className="text-xs font-semibold text-white tracking-tight leading-snug">{member}</p>
-                          <p className="text-[10px] font-mono-tabular uppercase text-[#38bdf8] tracking-wider mt-0.5">{role}</p>
-                        </div>
-                      );
-                    })}
+            {activeProject && activeProject.teamMembers.length > 0 && (() => {
+              const members = activeProject.teamMembers;
+              const maxVisible = 4;
+              const maxOffset = Math.max(0, members.length - maxVisible);
+              const clampedOffset = Math.min(memberOffset, maxOffset);
+              const visibleMembers = members.slice(clampedOffset, clampedOffset + maxVisible);
+              const canPage = members.length > maxVisible;
+
+              return (
+                <div className="absolute inset-x-[-18px] bottom-3 pointer-events-auto flex flex-col items-center justify-center z-20">
+                  <div className="flex items-center gap-3 text-xs font-mono-tabular uppercase tracking-[0.22em] text-white/90 mb-2.5">
+                    <div className="h-[1px] w-14 bg-gradient-to-r from-transparent to-[#e5c158]/70" />
+                    <span className="drop-shadow-[0_1px_4px_rgba(0,0,0,0.9)]">Team Members</span>
+                    <div className="h-[1px] w-14 bg-gradient-to-l from-transparent to-[#e5c158]/70" />
                   </div>
-                  <button
-                    onClick={() => {}}
-                    aria-label="Next team member"
-                    className="w-7 h-7 rounded-full bg-black/60 border border-white/20 text-white flex items-center justify-center hover:bg-white/20 transition-colors cursor-pointer text-xs"
-                  >
-                    ›
-                  </button>
+                  <div className="flex items-center justify-center gap-3">
+                    {canPage && (
+                      <button
+                        type="button"
+                        onClick={() => setMemberOffset((prev) => Math.max(0, prev - 1))}
+                        disabled={clampedOffset === 0}
+                        aria-label="Previous team members"
+                        className="w-7 h-7 rounded-full bg-black/65 border border-white/20 text-white flex items-center justify-center hover:bg-white/20 disabled:opacity-30 transition-colors cursor-pointer text-sm shrink-0"
+                      >
+                        ‹
+                      </button>
+                    )}
+                    <div className="flex items-center justify-center gap-3">
+                      {visibleMembers.map((member, mIdx) => (
+                        <MemberPortraitCard
+                          key={`${activeProject.id}-${member}`}
+                          name={member}
+                          index={clampedOffset + mIdx}
+                          size="showcase"
+                        />
+                      ))}
+                    </div>
+                    {canPage && (
+                      <button
+                        type="button"
+                        onClick={() => setMemberOffset((prev) => Math.min(maxOffset, prev + 1))}
+                        disabled={clampedOffset >= maxOffset}
+                        aria-label="Next team members"
+                        className="w-7 h-7 rounded-full bg-black/65 border border-white/20 text-white flex items-center justify-center hover:bg-white/20 disabled:opacity-30 transition-colors cursor-pointer text-sm shrink-0"
+                      >
+                        ›
+                      </button>
+                    )}
+                  </div>
                 </div>
-              </div>
-            )}
+              );
+            })()}
           </div>
 
           {/* Right Floating Glassmorphic Project Information Panel */}

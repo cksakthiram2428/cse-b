@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import { ShowcaseCategory, Student } from '../types';
 // 18 unique AI-generated 3D studio renders (unused elsewhere on site)
 import sw01SupplyGraphImg from '../assets/images/proj_supply_graph_1796810374555.jpg';
@@ -52,53 +53,115 @@ import ragulPhotoImg from '../assets/images/members/ragul_v.jpeg';
 import sivaSubramanyamPhotoImg from '../assets/images/members/siva_subramanyam.jpeg';
 import zubairPhotoImg from '../assets/images/members/zubair.jpg';
 
-export const MEMBER_PHOTO_MAP: Record<string, string> = {
-  'hijasdheen': hijasdheenPhotoImg,
-  'ikhana sherin': ikshanaSherinPhotoImg,
-  'ikshana sherin': ikshanaSherinPhotoImg,
-  'jeeva g': jeevaGPhotoImg,
-  'karthikeyan p': karthikeyanPhotoImg,
-  'kaushik s': kaushikPhotoImg,
-  'kavinesh r': kavineshPhotoImg,
-  'kaviyarasi n': kaviyarasiPhotoImg,
-  'kishore g': kishoreGPhotoImg,
-  'kishore s': kishoreSPhotoImg,
-  'kowsick s': kowsickPhotoImg,
-  'meenatchisundaram v': meenatchiPhotoImg,
-  'meenatchi sundharam v': meenatchiPhotoImg,
-  'meenatchisundaram': meenatchiPhotoImg,
-  'mohamed asim a': mohamedAsimPhotoImg,
-  'mohamed bayas m': mohamedBayasPhotoImg,
-  'mohamed bayas': mohamedBayasPhotoImg,
-  'bayas': mohamedBayasPhotoImg,
-  'mohamed sanu k': mohamedSanuPhotoImg,
-  'mohammed sanu k': mohamedSanuPhotoImg,
-  'mohammed sakil a': mohammedSakilPhotoImg,
-  'mohammed sakil': mohammedSakilPhotoImg,
-  'sakil': mohammedSakilPhotoImg,
-  'mohan s': mohanPhotoImg,
-  'mohanambiga s': mohanambigaPhotoImg,
-  'muhammad hashim khan m': hashimKhanPhotoImg,
-  'mukila t': mukilaPhotoImg,
-  'muthuraman c k': muthuramanPhotoImg,
-  'nishanth a': nishanthPhotoImg,
-  'nivyasri b': nivyasriPhotoImg,
-  'paul jevison j s': paulJevisonPhotoImg,
-  'paul jevison': paulJevisonPhotoImg,
-  'pavithra r': pavithraPhotoImg,
-  'pooja s': poojaPhotoImg,
-  'pranava saai s': pranavaSaaiPhotoImg,
-  'praveen m': praveenPhotoImg,
-  'priya k': priyaPhotoImg,
-  'priya s': priyaPhotoImg,
-  'ragamalaviga rs': ragamalavigaPhotoImg,
-  'ragul v': ragulPhotoImg,
-  'ragul': ragulPhotoImg,
-  'sivasubramaniyum': sivaSubramanyamPhotoImg,
-  'siva subramanyam p': sivaSubramanyamPhotoImg,
-  'siva subramanyam': sivaSubramanyamPhotoImg,
-  'mohamed zubair k': zubairPhotoImg,
+export interface MemberPhotoSpec {
+  url: string;
+  faceX: number; // Horizontal face center (%) in source photo
+  faceY: number; // Vertical face center (%) in source photo
+  zoom: number;  // Scale factor for consistent head-and-shoulders framing
+  ratio: number; // Natural image aspect ratio (width / height)
+}
+
+const MEMBER_PHOTO_SPECS: Record<string, MemberPhotoSpec> = {
+  'hijasdheen': { url: hijasdheenPhotoImg, faceX: 50, faceY: 28, zoom: 1.15, ratio: 0.75 },
+  'ikshana sherin': { url: ikshanaSherinPhotoImg, faceX: 50, faceY: 41, zoom: 1.0, ratio: 0.75 },
+  'jeeva g': { url: jeevaGPhotoImg, faceX: 45, faceY: 29, zoom: 1.45, ratio: 0.5825 },
+  'karthikeyan p': { url: karthikeyanPhotoImg, faceX: 49, faceY: 44, zoom: 1.08, ratio: 1.0 },
+  'kaushik s': { url: kaushikPhotoImg, faceX: 49, faceY: 36, zoom: 1.15, ratio: 1.0867 },
+  'kavinesh r': { url: kavineshPhotoImg, faceX: 48, faceY: 30, zoom: 1.4, ratio: 0.75 },
+  'kaviyarasi n': { url: kaviyarasiPhotoImg, faceX: 52, faceY: 16, zoom: 1.85, ratio: 0.7958 },
+  'kishore g': { url: kishoreGPhotoImg, faceX: 50, faceY: 35, zoom: 1.15, ratio: 1.0331 },
+  'kishore s': { url: kishoreSPhotoImg, faceX: 50, faceY: 29, zoom: 1.4, ratio: 0.75 },
+  'kowsick s': { url: kowsickPhotoImg, faceX: 49, faceY: 34, zoom: 1.05, ratio: 0.799 },
+  'meenatchisundaram v': { url: meenatchiPhotoImg, faceX: 52, faceY: 33, zoom: 1.18, ratio: 0.7625 },
+  'mohamed asim a': { url: mohamedAsimPhotoImg, faceX: 50, faceY: 35, zoom: 1.05, ratio: 0.7512 },
+  'mohamed bayas m': { url: mohamedBayasPhotoImg, faceX: 50, faceY: 26, zoom: 1.65, ratio: 0.75 },
+  'mohamed sanu k': { url: mohamedSanuPhotoImg, faceX: 50, faceY: 39, zoom: 1.0, ratio: 0.7504 },
+  'mohammed sakil a': { url: mohammedSakilPhotoImg, faceX: 50, faceY: 36, zoom: 1.12, ratio: 0.75 },
+  'mohan s': { url: mohanPhotoImg, faceX: 41, faceY: 33, zoom: 1.25, ratio: 1.0 },
+  'mohanambiga s': { url: mohanambigaPhotoImg, faceX: 51, faceY: 23, zoom: 1.55, ratio: 0.8482 },
+  'muhammad hashim khan m': { url: hashimKhanPhotoImg, faceX: 50, faceY: 39, zoom: 1.0, ratio: 0.7504 },
+  'mukila t': { url: mukilaPhotoImg, faceX: 50, faceY: 34, zoom: 1.15, ratio: 0.75 },
+  'muthuraman c k': { url: muthuramanPhotoImg, faceX: 50, faceY: 33, zoom: 1.16, ratio: 0.7467 },
+  'nishanth a': { url: nishanthPhotoImg, faceX: 47, faceY: 46, zoom: 1.7, ratio: 0.75 },
+  'nivyasri b': { url: nivyasriPhotoImg, faceX: 50, faceY: 37, zoom: 1.08, ratio: 0.75 },
+  'paul jevison j s': { url: paulJevisonPhotoImg, faceX: 48, faceY: 47, zoom: 1.55, ratio: 0.7127 },
+  'pavithra r': { url: pavithraPhotoImg, faceX: 50, faceY: 37, zoom: 1.05, ratio: 0.9139 },
+  'pooja s': { url: poojaPhotoImg, faceX: 50, faceY: 38, zoom: 1.02, ratio: 0.8003 },
+  'pranava saai s': { url: pranavaSaaiPhotoImg, faceX: 45, faceY: 24, zoom: 1.65, ratio: 0.75 },
+  'praveen m': { url: praveenPhotoImg, faceX: 50, faceY: 27, zoom: 1.45, ratio: 0.75 },
+  'priya s': { url: priyaPhotoImg, faceX: 48, faceY: 34, zoom: 1.15, ratio: 1.0 },
+  'ragamalaviga rs': { url: ragamalavigaPhotoImg, faceX: 50, faceY: 36, zoom: 1.08, ratio: 0.6656 },
+  'ragul v': { url: ragulPhotoImg, faceX: 51, faceY: 46, zoom: 1.55, ratio: 0.6656 },
+  'siva subramanyam p': { url: sivaSubramanyamPhotoImg, faceX: 49, faceY: 29, zoom: 1.25, ratio: 0.75 },
+  'mohamed zubair k': { url: zubairPhotoImg, faceX: 50, faceY: 35, zoom: 1.12, ratio: 0.8467 },
 };
+
+const MEMBER_NAME_ALIASES: Record<string, string> = {
+  'ikhana sherin': 'ikshana sherin',
+  'meenatchi sundharam v': 'meenatchisundaram v',
+  'meenatchisundaram': 'meenatchisundaram v',
+  'mohamed bayas': 'mohamed bayas m',
+  'bayas': 'mohamed bayas m',
+  'mohammed sanu k': 'mohamed sanu k',
+  'mohammed sakil': 'mohammed sakil a',
+  'sakil': 'mohammed sakil a',
+  'paul jevison': 'paul jevison j s',
+  'priya k': 'priya s',
+  'ragul': 'ragul v',
+  'sivasubramaniyum': 'siva subramanyam p',
+  'siva subramanyam': 'siva subramanyam p',
+};
+
+export const MEMBER_PHOTO_MAP: Record<string, string> = Object.fromEntries([
+  ...Object.entries(MEMBER_PHOTO_SPECS).map(([k, spec]) => [k, spec.url]),
+  ...Object.entries(MEMBER_NAME_ALIASES).map(([alias, target]) => [
+    alias,
+    MEMBER_PHOTO_SPECS[target].url,
+  ]),
+]);
+
+export function getMemberPhotoSpec(memberName: string): MemberPhotoSpec | undefined {
+  const normalized = memberName.toLowerCase().trim();
+  const canonical = MEMBER_NAME_ALIASES[normalized] ?? normalized;
+  return MEMBER_PHOTO_SPECS[canonical];
+}
+
+/**
+ * Computes exact CSS positioning & zoom so each member's face sits centered
+ * inside a portrait placeholder without ever exposing container edges.
+ */
+export function getMemberPortraitStyle(
+  spec: MemberPhotoSpec,
+  boxRatio = 0.75,
+  targetY = 40
+): CSSProperties {
+  const coverScaleX = spec.ratio > boxRatio ? spec.ratio / boxRatio : 1;
+  const coverScaleY = spec.ratio < boxRatio ? boxRatio / spec.ratio : 1;
+
+  const rawTxCard = -(spec.faceX - 50) * coverScaleX * spec.zoom;
+  const rawTyCard = targetY - (50 + (spec.faceY - 50) * coverScaleY * spec.zoom);
+
+  const maxTxCard = Math.max(0, (coverScaleX * spec.zoom - 1) * 50);
+  const maxTyCard = Math.max(0, (coverScaleY * spec.zoom - 1) * 50);
+
+  const txCard = Math.max(-maxTxCard, Math.min(maxTxCard, rawTxCard));
+  const tyCard = Math.max(-maxTyCard, Math.min(maxTyCard, rawTyCard));
+
+  const txImg = txCard / coverScaleX;
+  const tyImg = tyCard / coverScaleY;
+
+  return {
+    position: 'absolute',
+    left: '50%',
+    top: '50%',
+    width: `${(coverScaleX * 100).toFixed(2)}%`,
+    height: `${(coverScaleY * 100).toFixed(2)}%`,
+    maxWidth: 'none',
+    objectFit: 'cover',
+    transformOrigin: '50% 50%',
+    transform: `translate(calc(-50% + ${txImg.toFixed(2)}%), calc(-50% + ${tyImg.toFixed(2)}%)) scale(${spec.zoom})`,
+  };
+}
 
 export type ShowcaseFilterCategory = 'All Projects' | ShowcaseCategory;
 
