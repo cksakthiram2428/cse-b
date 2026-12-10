@@ -803,26 +803,6 @@ export const ProjectsGallery: React.FC<ProjectsGalleryProps> = ({
             ) : null}
           </div>
         </div>
-
-        {/* Bottom Subtle Showcase Progress Strip */}
-        <footer className="relative z-10 max-w-[1400px] w-full mx-auto flex items-center justify-between gap-4 text-[11px] font-mono-tabular uppercase tracking-[0.16em] text-[#94a3b8] pointer-events-auto">
-          <span className="text-[#38bdf8]">
-            CAROUSEL {displayCounter} · POP-OUT EXHIBITION
-          </span>
-          <div className="hidden sm:flex items-center gap-2 flex-1 max-w-xs">
-            <div className="h-[2px] w-full bg-white/15 rounded-full overflow-hidden">
-              <div
-                className="h-full bg-gradient-to-r from-[#38bdf8] via-[#8b5cf6] to-[#e5c158] transition-all duration-300"
-                style={{
-                  width:
-                    totalItems > 0
-                      ? `${Math.max(6, ((safeIndex + 1) / totalItems) * 100)}%`
-                      : '100%',
-                }}
-              />
-            </div>
-          </div>
-        </footer>
       </div>
     </section>
   );

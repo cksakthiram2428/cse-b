@@ -66,28 +66,16 @@ export const Navbar: React.FC<NavbarProps> = ({
         {/* Zone 2: 4 Simple Single-Line Links */}
         <nav className="hidden md:flex items-center gap-8 text-sm text-[#C4C0B6] font-medium">
           <a
-            href="#featured-systems"
-            className="hover:text-[#F1EDE4] transition-colors whitespace-nowrap shrink-0"
-          >
-            Systems
-          </a>
-          <a
-            href="#scroll-demo"
-            className="hover:text-[#F1EDE4] transition-colors whitespace-nowrap shrink-0"
-          >
-            Workflow
-          </a>
-          <a
             href="#projects"
             className="hover:text-[#F1EDE4] transition-colors whitespace-nowrap shrink-0"
           >
             Projects
           </a>
           <a
-            href="#achievements"
+            href="#thank-you"
             className="hover:text-[#F1EDE4] transition-colors whitespace-nowrap shrink-0"
           >
-            Honors
+            Thank You
           </a>
         </nav>
 
@@ -145,20 +133,6 @@ export const Navbar: React.FC<NavbarProps> = ({
       {mobileMenuOpen && (
         <div className="md:hidden absolute top-full left-0 right-0 surface-concrete px-6 py-6 flex flex-col gap-5">
           <a
-            href="#featured-systems"
-            onClick={() => setMobileMenuOpen(false)}
-            className="text-base font-display text-[#F1EDE4] hover:text-[#C4C0B6]"
-          >
-            Systems
-          </a>
-          <a
-            href="#scroll-demo"
-            onClick={() => setMobileMenuOpen(false)}
-            className="text-base font-display text-[#F1EDE4] hover:text-[#C4C0B6]"
-          >
-            Workflow
-          </a>
-          <a
             href="#projects"
             onClick={() => setMobileMenuOpen(false)}
             className="text-base font-display text-[#F1EDE4] hover:text-[#C4C0B6]"
@@ -166,11 +140,11 @@ export const Navbar: React.FC<NavbarProps> = ({
             Projects
           </a>
           <a
-            href="#achievements"
+            href="#thank-you"
             onClick={() => setMobileMenuOpen(false)}
             className="text-base font-display text-[#F1EDE4] hover:text-[#C4C0B6]"
           >
-            Honors
+            Thank You
           </a>
           {/* {onReplayCurtain && (
             <button

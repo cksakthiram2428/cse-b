@@ -21,7 +21,7 @@ export const CLASS_STUDENTS: Student[] = [
       technologies: ['PyTorch', 'Rust', 'WebAssembly', 'libp2p', 'Kubernetes'],
       metrics: '42% lower training latency · 99.4% privacy retention',
       githubUrl: 'https://github.com/apex-2026/neuromesh',
-      demoUrl: '#scroll-demo',
+      demoUrl: '#projects',
       imageUrl: '/src/assets/images/project_neuromesh_edge_ai_1796747357984.jpg',
       aiSummary: 'A groundbreaking federated learning architecture that redefines distributed AI safety on resource-constrained edge hardware.'
     }
@@ -46,7 +46,7 @@ export const CLASS_STUDENTS: Student[] = [
       technologies: ['C++20', 'OpenSSL', 'Kyber-1024', 'eBPF', 'Go'],
       metrics: '<1.2ms handshake overhead · 256-bit quantum security',
       githubUrl: 'https://github.com/apex-2026/quantum-shield',
-      demoUrl: '#scroll-demo',
+      demoUrl: '#projects',
       imageUrl: '/src/assets/images/project_quantum_shield_tls_1796747359025.jpg',
       aiSummary: 'Future-proofs secure internet communications against quantum computing threats with blistering speed and elegance.'
     }
@@ -71,7 +71,7 @@ export const CLASS_STUDENTS: Student[] = [
       technologies: ['ROS2', 'C++', 'Isaac Sim', 'CUDA', 'Python'],
       metrics: '3.8x traversal stability on uneven rubble slopes',
       githubUrl: 'https://github.com/apex-2026/titandog-slam',
-      demoUrl: '#scroll-demo',
+      demoUrl: '#projects',
       imageUrl: '/src/assets/images/project_titandog_robotics_1796747359300.jpg',
       aiSummary: 'An engineering marvel enabling rescue robots to navigate treacherous environments with unprecedented biological agility.'
     }
@@ -96,7 +96,7 @@ export const CLASS_STUDENTS: Student[] = [
       technologies: ['Python', 'PyTorch Lightning', 'BioPython', 'AlphaFold API', 'FastAPI'],
       metrics: '1,200 viable plastic-degrading enzymes in 48 hours',
       githubUrl: 'https://github.com/apex-2026/biofold-x',
-      demoUrl: '#scroll-demo',
+      demoUrl: '#projects',
       imageUrl: '/src/assets/images/project_biofold_enzyme_1796747358596.jpg',
       aiSummary: 'Harnesses generative AI to create life-saving enzymes capable of neutralizing environmental plastic pollution.'
     }
@@ -121,7 +121,7 @@ export const CLASS_STUDENTS: Student[] = [
       technologies: ['Go', 'Kubernetes', 'Envoy', 'Prometheus', 'GraphQL'],
       metrics: '58% carbon footprint reduction across test clusters',
       githubUrl: 'https://github.com/apex-2026/aetherserver',
-      demoUrl: '#scroll-demo',
+      demoUrl: '#projects',
       imageUrl: '/src/assets/images/project_aetherserver_cloud_1796747360503.jpg',
       aiSummary: 'Pioneers green cloud computing by dynamically matching serverless workloads with renewable energy availability.'
     }
@@ -146,7 +146,7 @@ export const CLASS_STUDENTS: Student[] = [
       technologies: ['C++20', 'Python', 'Qiskit', 'OpenMP', 'NumPy'],
       metrics: '10x faster throughput for 128-qubit entangled states',
       githubUrl: 'https://github.com/apex-2026/qsim-engine',
-      demoUrl: '#scroll-demo',
+      demoUrl: '#projects',
       imageUrl: '/src/assets/images/project_qsim_quantum_1796747360078.jpg',
       aiSummary: 'Empowers quantum software engineers with blistering simulation speeds for fault-tolerant error correction codes.'
     }

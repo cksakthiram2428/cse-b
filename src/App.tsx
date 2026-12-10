@@ -3,15 +3,13 @@ import { MotionConfig, useReducedMotion } from 'motion/react';
 import { ThreeBackground } from './components/ThreeBackground';
 import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
-import { ScrollTriggeredDemo } from './components/ScrollTriggeredDemo';
-import { ThreeDCardZoom } from './components/ThreeDCardZoom';
-import { LayeredParallax } from './components/LayeredParallax';
+import { CollegeHeaderSection } from './components/CollegeHeaderSection';
 import { ProjectsGallery } from './components/ProjectsGallery';
 import { AchievementsSection } from './components/AchievementsSection';
+import { Footer } from './components/Footer';
 import { ConvocationRsvpModal } from './components/ConvocationRsvpModal';
 import { FeatureModals } from './components/FeatureModals';
 import { McpInspectorModal } from './components/McpInspectorModal';
-import { CookieBanner } from './components/CookieBanner';
 import { LayeredRevealCurtain } from './components/ScrollMotionPrimitives';
 import { ProjectDetailModal } from './components/ProjectDetailModal';
 import { LaunchScreen, CurtainStage } from './components/LaunchScreen';
@@ -36,7 +34,6 @@ export default function App() {
   const [selectedStudent, setSelectedStudent] = useState<Student | null>(null);
   const [aiSummaries, setAiSummaries] = useState<Record<string, string>>({});
   const [aiImages, setAiImages] = useState<Record<string, string>>({});
-  const [reopenCookieBanner, setReopenCookieBanner] = useState(false);
   const [isUnknownRoute, setIsUnknownRoute] = useState(false);
 
   const siteContainerRef = useRef<HTMLDivElement>(null);
@@ -147,7 +144,6 @@ export default function App() {
       setRsvpOpen(false);
       setActiveFeature(null);
       setSelectedStudent(null);
-      setReopenCookieBanner(false);
       setHeroReady(false);
       setSiteResetKey((prev) => prev + 1);
       setCurtainStage('closed');
@@ -228,7 +224,7 @@ export default function App() {
         />
 
         {/* Main Content Wrapper */}
-        <main className="relative z-10 isolate pb-14">
+        <main className="relative z-10 isolate">
           {/* Depth 1: Spacious Editorial Hero */}
           <LayeredRevealCurtain layerIndex={1} ready={heroReady} className="border-t-0">
             <Hero
@@ -245,28 +241,13 @@ export default function App() {
             />
           </LayeredRevealCurtain>
 
-          {/* Depth 2: Editorial Manifesto Split */}
+          {/* Depth 2: Institution & Department Header */}
           <LayeredRevealCurtain layerIndex={2}>
-            <LayeredParallax />
+            <CollegeHeaderSection />
           </LayeredRevealCurtain>
 
-          {/* Depth 3: Featured Systems with Media Switch */}
-          <LayeredRevealCurtain layerIndex={3}>
-            <ThreeDCardZoom
-              onSelectStudent={(student) => {
-                handleTrackEvent('projectView');
-                setSelectedStudent(student);
-              }}
-            />
-          </LayeredRevealCurtain>
-
-          {/* Depth 4: Architecture Workflow Explorer */}
-          <LayeredRevealCurtain layerIndex={4}>
-            <ScrollTriggeredDemo />
-          </LayeredRevealCurtain>
-
-          {/* Depth 5: Futuristic Scroll-Driven 3D Project Showcase */}
-          <LayeredRevealCurtain layerIndex={5} hasStickyChild>
+          {/* Depth 3: Futuristic Scroll-Driven 3D Project Showcase */}
+          <LayeredRevealCurtain layerIndex={3} hasStickyChild>
             <ProjectsGallery
               aiSummaries={aiSummaries}
               aiImages={aiImages}
@@ -275,11 +256,13 @@ export default function App() {
             />
           </LayeredRevealCurtain>
 
-          {/* Depth 6: Summit Honors & Valedictorian Finale */}
-          <LayeredRevealCurtain layerIndex={6}>
+          {/* Depth 4: Thank You Finale */}
+          <LayeredRevealCurtain layerIndex={4}>
             <AchievementsSection />
           </LayeredRevealCurtain>
         </main>
+
+        <Footer />
 
         {/* Root-Level Overlay Modals & Cookie Banner */}
         <ProjectDetailModal
@@ -304,13 +287,8 @@ export default function App() {
           activeFeature={activeFeature === 'mcp' ? null : activeFeature}
           onClose={() => setActiveFeature(null)}
           analyticsStats={analyticsStats}
-          onOpenCookieBanner={() => setReopenCookieBanner(true)}
         />
         <McpInspectorModal isOpen={activeFeature === 'mcp'} onClose={() => setActiveFeature(null)} />
-        <CookieBanner
-          forceOpen={reopenCookieBanner}
-          onDismiss={() => setReopenCookieBanner(false)}
-        />
       </div>
     </MotionConfig>
   );

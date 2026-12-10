@@ -21,14 +21,12 @@ interface FeatureModalsProps {
     aiGenerations: number;
     rsvpCount: number;
   };
-  onOpenCookieBanner: () => void;
 }
 
 const FEATURE_TITLES: Record<string, string> = {
   privacy: 'Convocation Privacy Notice',
   terms: 'Academic Showcase Terms',
   security: 'Secrets Isolation & Force HTTPS',
-  cookie: 'Manage Cookie Consent',
   seo: 'Meta Tags, Social Preview & Favicon',
   sitemap: 'Sitemap, Robots.txt & Alt Text',
   performance: 'Load Speed & Image Optimization',
@@ -42,7 +40,6 @@ export const FeatureModals: React.FC<FeatureModalsProps> = ({
   activeFeature,
   onClose,
   analyticsStats,
-  onOpenCookieBanner,
 }) => {
   const [highContrast, setHighContrast] = useState(false);
   const [linkCheckResults, setLinkCheckResults] = useState<
@@ -156,33 +153,6 @@ export const FeatureModals: React.FC<FeatureModalsProps> = ({
                   </p>
                 </div>
               </div>
-            </div>
-          </div>
-        )}
-
-        {activeFeature === 'cookie' && (
-          <div>
-            <div className="flex items-center gap-2 text-[#C4C0B6] font-semibold text-xs uppercase tracking-widest mb-3">
-              <Shield className="w-4 h-4" />
-              Cookie Preferences
-            </div>
-            <p className="text-sm text-[#C4C0B6] mb-6 leading-relaxed">
-              Essential local storage is used for session analytics, contrast preference, and ceremony pass state. You can reopen the consent banner or clear preferences below.
-            </p>
-            <div className="flex flex-wrap items-center gap-4">
-              <Button
-                variant="filled"
-                tint="#E05336"
-                onClick={() => {
-                  onOpenCookieBanner();
-                  onClose();
-                }}
-              >
-                Reopen Cookie Banner
-              </Button>
-              <Button variant="glass" onClick={onClose}>
-                Keep Current Settings
-              </Button>
             </div>
           </div>
         )}

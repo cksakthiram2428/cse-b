@@ -83,12 +83,16 @@ const MEMBER_PHOTO_SPECS: Record<string, MemberPhotoSpec> = {
   'mukila t': { url: mukilaPhotoImg, faceX: 50, faceY: 34, zoom: 1.15, ratio: 0.75 },
   'muthuraman c k': { url: muthuramanPhotoImg, faceX: 50, faceY: 33, zoom: 1.16, ratio: 0.7467 },
   'nishanth a': { url: nishanthPhotoImg, faceX: 47, faceY: 46, zoom: 1.7, ratio: 0.75 },
+  'nishanth p': { url: '/assets/aistudio/Nishanth_P_6f5c5ece.jpeg', faceX: 50, faceY: 34, zoom: 1.15, ratio: 0.7765 },
   'nivyasri b': { url: nivyasriPhotoImg, faceX: 50, faceY: 37, zoom: 1.08, ratio: 0.75 },
   'paul jevison j s': { url: paulJevisonPhotoImg, faceX: 48, faceY: 47, zoom: 1.55, ratio: 0.7127 },
   'pavithra r': { url: pavithraPhotoImg, faceX: 50, faceY: 37, zoom: 1.05, ratio: 0.9139 },
   'pooja s': { url: poojaPhotoImg, faceX: 50, faceY: 38, zoom: 1.02, ratio: 0.8003 },
+  'pranav p s': { url: '/assets/aistudio/Pranav_PS_bc2dd74d.jpeg', faceX: 50, faceY: 32, zoom: 1.15, ratio: 0.8248 },
   'pranava saai s': { url: pranavaSaaiPhotoImg, faceX: 45, faceY: 24, zoom: 1.65, ratio: 0.75 },
+  'praveen kumar r': { url: '/assets/aistudio/praveen_Kumar_R_a0f6e93b.jpeg', faceX: 50, faceY: 36, zoom: 1.15, ratio: 0.7695 },
   'praveen m': { url: praveenPhotoImg, faceX: 50, faceY: 27, zoom: 1.45, ratio: 0.75 },
+  'prethika b': { url: '/assets/aistudio/prethika_B_e9fc25f4.jpeg', faceX: 50, faceY: 33, zoom: 1.15, ratio: 0.7076 },
   'priya s': { url: priyaPhotoImg, faceX: 48, faceY: 34, zoom: 1.15, ratio: 1.0 },
   'ragamalaviga rs': { url: ragamalavigaPhotoImg, faceX: 50, faceY: 36, zoom: 1.08, ratio: 0.6656 },
   'ragul v': { url: ragulPhotoImg, faceX: 51, faceY: 46, zoom: 1.55, ratio: 0.6656 },
@@ -106,6 +110,9 @@ const MEMBER_NAME_ALIASES: Record<string, string> = {
   'mohammed sakil': 'mohammed sakil a',
   'sakil': 'mohammed sakil a',
   'paul jevison': 'paul jevison j s',
+  'pranav ps': 'pranav p s',
+  'praveen kumar': 'praveen kumar r',
+  'prethika': 'prethika b',
   'priya k': 'priya s',
   'ragul': 'ragul v',
   'sivasubramaniyum': 'siva subramanyam p',
@@ -417,6 +424,40 @@ const RAW_SHOWCASE_ENTRIES: RawShowcaseEntry[] = [
     teamMembers: ['Mohammed Sakil A'],
     isSolo: true,
   },
+  {
+    id: 'sw-21',
+    name: 'Predictive Analytics for Cybercrime Cash Withdrawal Location Forecasting',
+    category: 'Software',
+    domainCategory: 'CyberSecurity',
+    status: 'Completed',
+    description:
+      'An intelligent predictive analytics framework that analyzes cybercrime complaint data to forecast potential cash withdrawal locations in advance. It generates actionable intelligence to help law enforcement agencies identify suspicious activities and take timely, proactive action to prevent financial fraud.',
+    teamMembers: [
+      'Pranav P S',
+      'Prethika B',
+      'Nishanth P',
+      'Praveen Kumar R',
+      'Siva Subramanyam P',
+      'Priya S',
+    ],
+  },
+  {
+    id: 'sw-22',
+    name: 'AI-Based Smart Governance and Compliance Monitoring System for Coal Mines',
+    category: 'Software',
+    domainCategory: 'AI/ML',
+    status: 'Completed',
+    description:
+      'An AI-powered system designed to monitor coal mine operations and ensure safety, environmental, and regulatory compliance. It helps identify violations, track inspections, manage risks, and improve transparency through intelligent monitoring and automated reporting.',
+    teamMembers: [
+      'Pranav P S',
+      'Prethika B',
+      'Nishanth P',
+      'Praveen Kumar R',
+      'Siva Subramanyam P',
+      'Priya S',
+    ],
+  },
 
   // =========================================================================
   // HARDWARE PROJECTS (7 from Hardware_and_Startup_Project_Descriptions.pdf)
@@ -499,6 +540,16 @@ const RAW_SHOWCASE_ENTRIES: RawShowcaseEntry[] = [
     description:
       'An assistive communication system designed to convert digital information into Braille-based output, enabling accessible one-way communication for visually impaired individuals.',
     teamMembers: ['Muhammad Hashim Khan M', 'Mohamed Sanu K'],
+  },
+  {
+    id: 'hw-09',
+    name: 'AI-Powered Smart Seed Processing Machine for Intelligent Sorting',
+    category: 'Hardware',
+    domainCategory: 'Robotics',
+    status: 'Completed',
+    description:
+      'An AI-powered seed processing system that automatically identifies, classifies, and sorts seeds based on their size, shape, colour, and quality. It improves sorting accuracy, reduces manual effort, and increases efficiency in agricultural seed processing.',
+    teamMembers: ['Prethika B', 'Nishanth P', 'Pranav P S', 'Praveen Kumar R'],
   },
   // =========================================================================
   // STARTUP PROJECTS

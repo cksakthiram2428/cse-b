@@ -320,6 +320,43 @@ function build3DSculpture(projectId: string, mats: StudioPalette): THREE.Group {
       break;
     }
 
+    case 'sw-21': {
+      // Predictive Analytics for Cybercrime Cash Withdrawal Location Forecasting: Geospatial radar disc + predictive hotspot pillars + intercept arc
+      addMesh(group, new THREE.CylinderGeometry(1.22, 1.32, 0.14, 48), mats.obsidian, [0, -0.34, 0]);
+      addMesh(group, new THREE.TorusGeometry(1.06, 0.024, 14, 64), mats.cyan, [0, -0.24, 0], [Math.PI / 2, 0, 0]);
+      addMesh(group, new THREE.TorusGeometry(0.68, 0.02, 14, 48), mats.gold, [0, -0.22, 0], [Math.PI / 2, 0, 0]);
+      const hotspots: Array<[number, number, number, 'vermilion' | 'gold' | 'cyan']> = [
+        [-0.48, -0.22, 0.34, 'cyan'],
+        [0.44, -0.1, -0.32, 'gold'],
+        [0.06, 0.16, 0.04, 'vermilion'],
+        [-0.22, -0.18, -0.48, 'cyan'],
+        [0.62, -0.2, 0.28, 'gold'],
+      ];
+      for (const [hx, hy, hz, matKey] of hotspots) {
+        const h = matKey === 'vermilion' ? 0.84 : matKey === 'gold' ? 0.52 : 0.34;
+        addMesh(group, new THREE.CylinderGeometry(0.06, 0.09, h, 16), mats[matKey], [hx, hy, hz]);
+        addMesh(group, new THREE.OctahedronGeometry(matKey === 'vermilion' ? 0.14 : 0.085, 0), mats[matKey], [hx, hy + h * 0.5 + 0.12, hz]);
+      }
+      addMesh(group, new THREE.TorusGeometry(0.86, 0.022, 12, 48, Math.PI * 0.85), mats.cyan, [0, 0.18, 0], [0.35, 0.4, 0.1]);
+      break;
+    }
+
+    case 'sw-22': {
+      // AI-Based Smart Governance and Compliance Monitoring System for Coal Mines: Terraced obsidian strata + titanium gantry + telemetry sensor beacons
+      for (let tier = 0; tier < 3; tier++) {
+        const w = 2.1 - tier * 0.42;
+        const d = 1.45 - tier * 0.28;
+        addMesh(group, new THREE.BoxGeometry(w, 0.14, d), tier === 2 ? mats.titanium : mats.obsidian, [0, -0.34 + tier * 0.16, 0]);
+      }
+      addMesh(group, new THREE.TorusGeometry(0.72, 0.036, 14, 48, Math.PI), mats.gold, [0, 0.08, 0]);
+      addMesh(group, new THREE.SphereGeometry(0.14, 24, 24), mats.cyan, [0, 0.72, 0]);
+      for (const sx of [-0.62, 0.62]) {
+        addMesh(group, new THREE.CylinderGeometry(0.05, 0.07, 0.42, 16), mats.titanium, [sx, 0.22, 0.28]);
+        addMesh(group, new THREE.SphereGeometry(0.08, 16, 16), mats.gold, [sx, 0.46, 0.28]);
+      }
+      break;
+    }
+
     case 'hw-04': {
       // EMG-Based Wireless Controlling System: Titanium biometric cuff + gold electrodes + RF arcs + actuator
       addMesh(group, new THREE.CylinderGeometry(0.46, 0.52, 0.6, 32, 1, true), mats.obsidian, [-0.65, 0.16, 0], [0.2, 0, -Math.PI / 2.4]);
@@ -378,6 +415,28 @@ function build3DSculpture(projectId: string, mats: StudioPalette): THREE.Group {
       for (let i = -1; i <= 1; i++) {
         addMesh(group, new THREE.CylinderGeometry(0.008, 0.008, 2.4, 8), mats.cyan, [0, 0.7 + i * 0.18, -0.2], [0, 0, Math.PI / 2]);
       }
+      break;
+    }
+
+    case 'hw-09': {
+      // AI-Powered Smart Seed Processing Machine: Feed hopper, optical vision sorting conveyor, dual diverter chutes & classified seeds
+      addMesh(group, new THREE.BoxGeometry(2.15, 0.16, 1.15), mats.obsidian, [0, -0.44, 0]);
+      addMesh(group, new THREE.BoxGeometry(1.95, 0.1, 0.66), mats.titanium, [0, -0.1, 0]);
+      // Input hopper cone
+      addMesh(group, new THREE.CylinderGeometry(0.46, 0.16, 0.56, 24), mats.titanium, [-0.68, 0.44, 0]);
+      addMesh(group, new THREE.TorusGeometry(0.46, 0.025, 12, 36), mats.gold, [-0.68, 0.72, 0], [Math.PI / 2, 0, 0]);
+      // AI optical vision scanner arch & lens
+      addMesh(group, new THREE.TorusGeometry(0.56, 0.045, 14, 48, Math.PI), mats.obsidian, [0.05, -0.05, 0], [0, Math.PI / 2, 0]);
+      addMesh(group, new THREE.CylinderGeometry(0.14, 0.18, 0.2, 24), mats.glass, [0.05, 0.36, 0]);
+      addMesh(group, new THREE.TorusGeometry(0.24, 0.02, 12, 36), mats.cyan, [0.05, 0.22, 0], [Math.PI / 2, 0, 0]);
+      // Dual sorting output chutes + classified seed nodes
+      addMesh(group, new THREE.BoxGeometry(0.62, 0.18, 0.42), mats.obsidian, [0.78, -0.24, -0.28], [0, -0.22, -0.18]);
+      addMesh(group, new THREE.BoxGeometry(0.62, 0.18, 0.42), mats.obsidian, [0.78, -0.24, 0.28], [0, 0.22, -0.18]);
+      for (const sx of [-0.42, -0.15, 0.12, 0.42]) {
+        addMesh(group, new THREE.SphereGeometry(0.068, 16, 16), sx > 0 ? mats.gold : mats.cyan, [sx, 0.02, 0]);
+      }
+      addMesh(group, new THREE.SphereGeometry(0.08, 16, 16), mats.gold, [0.9, -0.1, -0.3]);
+      addMesh(group, new THREE.SphereGeometry(0.075, 16, 16), mats.vermilion, [0.9, -0.1, 0.3]);
       break;
     }
 
