@@ -16,8 +16,17 @@ import hw01SmartKioskImg from '../assets/images/proj_smart_kiosk_1796810375150.j
 import hw02DeliveryRoverImg from '../assets/images/proj_delivery_rover_1796810375802.jpg';
 import hw03FetalCareImg from '../assets/images/proj3d_fetal_care_1796812121599.jpg';
 import hw05WearableImg from '../assets/images/showcase_iot_wearable_1796809917050.jpg';
+import hw08DroneWireImg from '../assets/images/drone_wire_detect_1796878456151.jpg';
 import st01AgencyAutomationImg from '../assets/images/proj3d_agency_automation_1796812119991.jpg';
 import st04MedtechHudImg from '../assets/images/showcase_medtech_hud_1796809917164.jpg';
+import meenatchiPhotoImg from '../assets/images/meenatchi_sundharam_1796879024534.jpg';
+
+export const MEMBER_PHOTO_MAP: Record<string, string> = {
+  'meenatchisundaram v': meenatchiPhotoImg,
+  'meenatchi sundharam v': meenatchiPhotoImg,
+  'meenatchi sundaram v': meenatchiPhotoImg,
+  'meenatchisundaram': meenatchiPhotoImg,
+};
 
 export type ShowcaseFilterCategory = 'All Projects' | ShowcaseCategory;
 
@@ -334,6 +343,17 @@ const RAW_SHOWCASE_ENTRIES: RawShowcaseEntry[] = [
     description:
       'An assistive communication system designed to convert digital information into Braille-based output, enabling accessible one-way communication for visually impaired individuals.',
     teamMembers: ['Muhammad Hashim Khan M', 'Mohamed Sanu K'],
+  },
+  {
+    id: 'hw-08',
+    name: 'Drone Based Thin Wire Detection System',
+    category: 'Hardware',
+    domainCategory: 'Robotics',
+    status: 'In Progress',
+    description:
+      'The drone-based thin wire detection system is a hardware + AI project that uses a flying drone equipped with a camera and computer vision technology to identify thin wires such as electrical cables, communication lines, and other obstacles. The main purpose is to prevent drone collisions with thin wires and improve safety.',
+    teamMembers: ['Siva Subramanyam P', 'Kishore S'],
+    imageUrl: hw08DroneWireImg,
   },
 
   // =========================================================================

@@ -340,6 +340,22 @@ function build3DSculpture(projectId: string, mats: StudioPalette): THREE.Group {
       break;
     }
 
+    case 'hw-08': {
+      // Drone Based Thin Wire Detection System: Quadcopter body with rotor pods + scanned wire cables
+      addMesh(group, new THREE.BoxGeometry(0.88, 0.22, 0.62), mats.obsidian, [0, 0.1, 0]);
+      addMesh(group, new THREE.CylinderGeometry(0.18, 0.22, 0.18, 24), mats.titanium, [0, 0.22, 0.15]);
+      addMesh(group, new THREE.SphereGeometry(0.08, 16, 16), mats.cyan, [0, 0.12, 0.32]);
+      for (const [rx, rz] of [[-0.65, -0.45], [0.65, -0.45], [-0.65, 0.45], [0.65, 0.45]]) {
+        addMesh(group, new THREE.CylinderGeometry(0.035, 0.035, 0.72, 12), mats.obsidian, [rx * 0.5, 0.1, rz * 0.5], [0, Math.atan2(rx, rz), Math.PI / 2]);
+        addMesh(group, new THREE.CylinderGeometry(0.12, 0.12, 0.14, 16), mats.gold, [rx, 0.12, rz]);
+        addMesh(group, new THREE.TorusGeometry(0.24, 0.012, 8, 24), mats.titanium, [rx, 0.18, rz], [Math.PI / 2, 0, 0]);
+      }
+      for (let i = -1; i <= 1; i++) {
+        addMesh(group, new THREE.CylinderGeometry(0.008, 0.008, 2.4, 8), mats.cyan, [0, 0.7 + i * 0.18, -0.2], [0, 0, Math.PI / 2]);
+      }
+      break;
+    }
+
     case 'st-02': {
       // Autonomous Delivery Robot (Startup): Dual-arch charging gate + delivery rover pod entering
       addMesh(group, new THREE.TorusGeometry(0.96, 0.1, 16, 48, Math.PI), mats.titanium, [0, -0.66, -0.35]);

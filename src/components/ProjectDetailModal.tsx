@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { StudentMonogram } from './StudentMonogram';
 import { getCached3DProjectImage, request3DProjectImage } from '../three/showcaseFallback3D';
+import { MEMBER_PHOTO_MAP } from '../data/showcaseProjects';
 
 interface ProjectDetailModalProps {
   student: Student | null;
@@ -146,12 +147,33 @@ export const ProjectDetailModal: React.FC<ProjectDetailModalProps> = ({
 
           {hasTeamMembers && (
             <div>
-              <h4 className="text-xs sm:text-sm font-bold uppercase tracking-[0.18em] text-[#e5c158] mb-2">
+              <h4 className="text-xs sm:text-sm font-bold uppercase tracking-[0.18em] text-[#e5c158] mb-3">
                 Team Members
               </h4>
-              <p className="text-sm sm:text-base text-[#cbd5e1] font-medium leading-relaxed">
-                {teamList.join(' · ')}
-              </p>
+              <div className="flex flex-wrap items-center gap-2.5">
+                {teamList.map((member) => {
+                  const photoUrl = MEMBER_PHOTO_MAP[member.toLowerCase().trim()];
+                  return (
+                    <div
+                      key={member}
+                      className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/[0.04] border border-white/10 text-sm text-[#cbd5e1]"
+                    >
+                      {photoUrl ? (
+                        <img
+                          src={photoUrl}
+                          alt={member}
+                          className="w-6 h-6 rounded-full object-cover border border-[#e5c158]/50"
+                        />
+                      ) : (
+                        <span className="w-5 h-5 rounded-full bg-white/10 flex items-center justify-center text-[10px] font-bold text-[#e5c158]">
+                          {member.split(' ').map((n) => n[0]).join('').slice(0, 2)}
+                        </span>
+                      )}
+                      <span className="font-medium text-white">{member}</span>
+                    </div>
+                  );
+                })}
+              </div>
             </div>
           )}
 

@@ -8,6 +8,7 @@ import {
 import { ArrowUpRight, ChevronLeft, ChevronRight, Users } from 'lucide-react';
 import { Student } from '../types';
 import {
+  MEMBER_PHOTO_MAP,
   SHOWCASE_CATEGORIES,
   SHOWCASE_PROJECTS,
   ShowcaseFilterCategory,
@@ -607,7 +608,7 @@ export const ProjectsGallery: React.FC<ProjectsGalleryProps> = ({
 
           {/* Center Zone: Unobstructed Viewing Aperture for the 3D Crystalline Holder */}
           <div className="hidden lg:block lg:col-span-5 h-full relative" aria-hidden="true">
-            {/* Center-Bottom Team Members Carousel Row (matching reference image) */}
+            {/* Center-Bottom Team Members Carousel Row */}
             {activeProject && activeProject.teamMembers.length > 0 && (
               <div className="absolute inset-x-0 bottom-4 pointer-events-auto flex flex-col items-center justify-center z-20">
                 <div className="flex items-center gap-3 text-xs font-mono-tabular uppercase tracking-[0.2em] text-[#e5c158] mb-2.5">
@@ -627,12 +628,21 @@ export const ProjectsGallery: React.FC<ProjectsGalleryProps> = ({
                     {activeProject.teamMembers.map((member, mIdx) => {
                       const roles = ['Developer', 'AI Engineer', 'Hardware Lead', 'UI/UX Designer', 'Systems Lead'];
                       const role = roles[mIdx % roles.length];
+                      const photoUrl = MEMBER_PHOTO_MAP[member.toLowerCase().trim()];
                       return (
                         <div key={member} className="flex flex-col items-center text-center max-w-[100px]">
-                          <div className="w-18 h-18 rounded-full p-0.5 bg-gradient-to-tr from-[#38bdf8] via-[#8b5cf6] to-[#e5c158] shadow-[0_0_24px_rgba(56,189,248,0.35)] mb-1.5 flex items-center justify-center bg-[#0e100f]">
-                            <div className="w-full h-full rounded-full bg-[#141716] flex items-center justify-center text-white font-display font-bold text-sm tracking-wider">
-                              {member.split(' ').map(n => n[0]).join('').slice(0, 2)}
-                            </div>
+                          <div className="w-18 h-18 rounded-full p-0.5 bg-gradient-to-tr from-[#38bdf8] via-[#8b5cf6] to-[#e5c158] shadow-[0_0_24px_rgba(56,189,248,0.35)] mb-1.5 flex items-center justify-center bg-[#0e100f] overflow-hidden">
+                            {photoUrl ? (
+                              <img
+                                src={photoUrl}
+                                alt={member}
+                                className="w-full h-full rounded-full object-cover"
+                              />
+                            ) : (
+                              <div className="w-full h-full rounded-full bg-[#141716] flex items-center justify-center text-white font-display font-bold text-sm tracking-wider">
+                                {member.split(' ').map(n => n[0]).join('').slice(0, 2)}
+                              </div>
+                            )}
                           </div>
                           <p className="text-xs font-semibold text-white tracking-tight leading-snug">{member}</p>
                           <p className="text-[10px] font-mono-tabular uppercase text-[#38bdf8] tracking-wider mt-0.5">{role}</p>
