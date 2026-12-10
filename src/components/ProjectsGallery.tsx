@@ -606,7 +606,51 @@ export const ProjectsGallery: React.FC<ProjectsGalleryProps> = ({
           </aside>
 
           {/* Center Zone: Unobstructed Viewing Aperture for the 3D Crystalline Holder */}
-          <div className="hidden lg:block lg:col-span-5 h-full" aria-hidden="true" />
+          <div className="hidden lg:block lg:col-span-5 h-full relative" aria-hidden="true">
+            {/* Center-Bottom Team Members Carousel Row (matching reference image) */}
+            {activeProject && activeProject.teamMembers.length > 0 && (
+              <div className="absolute inset-x-0 bottom-4 pointer-events-auto flex flex-col items-center justify-center z-20">
+                <div className="flex items-center gap-3 text-xs font-mono-tabular uppercase tracking-[0.2em] text-[#e5c158] mb-2.5">
+                  <div className="h-[1px] w-10 bg-gradient-to-r from-transparent to-[#e5c158]/50" />
+                  <span>Team Members</span>
+                  <div className="h-[1px] w-10 bg-gradient-to-l from-transparent to-[#e5c158]/50" />
+                </div>
+                <div className="flex items-center gap-5">
+                  <button
+                    onClick={() => {}}
+                    aria-label="Previous team member"
+                    className="w-7 h-7 rounded-full bg-black/60 border border-white/20 text-white flex items-center justify-center hover:bg-white/20 transition-colors cursor-pointer text-xs"
+                  >
+                    ‹
+                  </button>
+                  <div className="flex items-center gap-4">
+                    {activeProject.teamMembers.map((member, mIdx) => {
+                      const roles = ['Developer', 'AI Engineer', 'Hardware Lead', 'UI/UX Designer', 'Systems Lead'];
+                      const role = roles[mIdx % roles.length];
+                      return (
+                        <div key={member} className="flex flex-col items-center text-center max-w-[100px]">
+                          <div className="w-18 h-18 rounded-full p-0.5 bg-gradient-to-tr from-[#38bdf8] via-[#8b5cf6] to-[#e5c158] shadow-[0_0_24px_rgba(56,189,248,0.35)] mb-1.5 flex items-center justify-center bg-[#0e100f]">
+                            <div className="w-full h-full rounded-full bg-[#141716] flex items-center justify-center text-white font-display font-bold text-sm tracking-wider">
+                              {member.split(' ').map(n => n[0]).join('').slice(0, 2)}
+                            </div>
+                          </div>
+                          <p className="text-xs font-semibold text-white tracking-tight leading-snug">{member}</p>
+                          <p className="text-[10px] font-mono-tabular uppercase text-[#38bdf8] tracking-wider mt-0.5">{role}</p>
+                        </div>
+                      );
+                    })}
+                  </div>
+                  <button
+                    onClick={() => {}}
+                    aria-label="Next team member"
+                    className="w-7 h-7 rounded-full bg-black/60 border border-white/20 text-white flex items-center justify-center hover:bg-white/20 transition-colors cursor-pointer text-xs"
+                  >
+                    ›
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
 
           {/* Right Floating Glassmorphic Project Information Panel */}
           <div className="lg:col-span-4 flex justify-end self-end lg:self-center pointer-events-auto">
@@ -623,7 +667,8 @@ export const ProjectsGallery: React.FC<ProjectsGalleryProps> = ({
                     <span className="text-[#e5c158] font-semibold truncate">
                       {activeProject.category}
                     </span>
-                    <span className="text-[#38bdf8] shrink-0 whitespace-nowrap">
+                    <span className="text-[#38bdf8] shrink-0 whitespace-nowrap inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/[0.04] border border-white/10">
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#38bdf8] animate-pulse" />
                       {activeProject.status}
                     </span>
                   </div>
@@ -700,10 +745,10 @@ export const ProjectsGallery: React.FC<ProjectsGalleryProps> = ({
                     <button
                       type="button"
                       onClick={() => handleInspectProject(activeProject.student)}
-                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#e5c158] hover:bg-white text-[#05070e] font-semibold text-xs uppercase tracking-[0.14em] transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                      className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-gradient-to-r from-[#e5c158] to-[#d4af37] hover:from-white hover:to-[#e5c158] text-[#05070e] font-bold text-xs uppercase tracking-[0.14em] shadow-[0_0_25px_rgba(229,193,88,0.35)] transition-all cursor-pointer whitespace-nowrap shrink-0"
                     >
                       View Project
-                      <ArrowUpRight className="w-3.5 h-3.5" />
+                      <ArrowUpRight className="w-4 h-4" />
                     </button>
                   </div>
                 </motion.article>
