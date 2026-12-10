@@ -12,6 +12,7 @@ import {
   SHOWCASE_PROJECTS,
   ShowcaseFilterCategory,
   getShowcaseCounts,
+  preloadMemberPhotos,
 } from '../data/showcaseProjects';
 import { MemberPortraitCard } from './MemberPortraitCard';
 import { ProjectsShowcase3D, ShowcaseSequenceState } from './ProjectsShowcase3D';
@@ -62,6 +63,10 @@ export const ProjectsGallery: React.FC<ProjectsGalleryProps> = ({
   const totalItems = filteredProjects.length;
   const safeIndex = Math.min(activeIndex, Math.max(0, totalItems - 1));
   const activeProject = filteredProjects[safeIndex] ?? null;
+
+  useEffect(() => {
+    preloadMemberPhotos();
+  }, []);
 
   useEffect(() => {
     const el = membersScrollRef.current;

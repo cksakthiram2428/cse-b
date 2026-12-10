@@ -357,6 +357,74 @@ function build3DSculpture(projectId: string, mats: StudioPalette): THREE.Group {
       break;
     }
 
+    case 'sw-23': {
+      // Daily Task Reminder System: Precision chronometer ring + stacked schedule bars + alert beacon
+      addMesh(group, new THREE.TorusGeometry(0.76, 0.055, 16, 64), mats.gold, [0, 0.22, -0.15]);
+      addMesh(group, new THREE.CylinderGeometry(0.66, 0.66, 0.08, 40), mats.obsidian, [0, 0.22, -0.18], [Math.PI / 2, 0, 0]);
+      addMesh(group, new THREE.BoxGeometry(0.05, 0.42, 0.05), mats.cyan, [0.1, 0.32, -0.1]);
+      addMesh(group, new THREE.BoxGeometry(0.32, 0.05, 0.05), mats.titanium, [0.15, 0.22, -0.1]);
+      for (let i = 0; i < 3; i++) {
+        addMesh(group, new THREE.BoxGeometry(1.4 - i * 0.22, 0.1, 0.28), i === 0 ? mats.cyan : mats.titanium, [0, -0.45 + i * 0.18, 0.42]);
+      }
+      break;
+    }
+
+    case 'sw-24': {
+      // Online Quiz Application: Interactive response matrix + central score trophy prism
+      addMesh(group, new THREE.BoxGeometry(1.9, 0.12, 1.3), mats.obsidian, [0, -0.34, 0]);
+      for (let i = 0; i < 4; i++) {
+        const x = (i % 2 === 0 ? -0.46 : 0.46);
+        const z = (i < 2 ? -0.3 : 0.3);
+        addMesh(group, new THREE.BoxGeometry(0.56, i === 1 ? 0.26 : 0.14, 0.42), i === 1 ? mats.gold : mats.cyan, [x, -0.2 + (i === 1 ? 0.06 : 0), z]);
+      }
+      addMesh(group, new THREE.OctahedronGeometry(0.28, 0), mats.gold, [0, 0.42, 0]);
+      addMesh(group, new THREE.TorusGeometry(0.58, 0.02, 12, 48), mats.cyan, [0, 0.42, 0], [0.5, 0.4, 0]);
+      break;
+    }
+
+    case 'sw-25': {
+      // Library Management System: Ordered vertical archival volumes + floating RFID reader ring
+      addMesh(group, new THREE.BoxGeometry(2.0, 0.12, 1.1), mats.obsidian, [0, -0.36, 0]);
+      for (let i = 0; i < 6; i++) {
+        const h = 0.72 + (i % 3) * 0.14;
+        const mat = i === 2 ? mats.gold : i % 2 === 0 ? mats.titanium : mats.obsidian;
+        addMesh(group, new THREE.BoxGeometry(0.18, h, 0.58), mat, [-0.62 + i * 0.25, -0.3 + h * 0.5, 0], [0, 0, i === 5 ? -0.18 : 0]);
+      }
+      addMesh(group, new THREE.TorusGeometry(0.84, 0.022, 12, 48), mats.cyan, [0, 0.35, 0], [Math.PI / 2, 0, 0]);
+      break;
+    }
+
+    case 'sw-26': {
+      // Personal Budget Management System: Ascending financial bar graph + balanced ledger torus
+      addMesh(group, new THREE.BoxGeometry(2.0, 0.12, 1.2), mats.obsidian, [0, -0.36, 0]);
+      const heights = [0.34, 0.56, 0.44, 0.82, 1.06];
+      heights.forEach((h, i) => {
+        const mat = i >= 3 ? mats.gold : i === 2 ? mats.vermilion : mats.cyan;
+        addMesh(group, new THREE.BoxGeometry(0.24, h, 0.28), mat, [-0.66 + i * 0.33, -0.3 + h * 0.5, 0]);
+      });
+      addMesh(group, new THREE.TorusGeometry(0.68, 0.024, 12, 48, Math.PI), mats.titanium, [0, 0.22, -0.26]);
+      break;
+    }
+
+    case 'sw-27': {
+      // Personal Digital Vault: Faceted obsidian vault chamber + rotating gold lock ring + glass core
+      addMesh(group, new THREE.CylinderGeometry(0.78, 0.84, 0.76, 8), mats.obsidian, [0, 0.08, 0], [Math.PI / 2, 0, 0]);
+      addMesh(group, new THREE.TorusGeometry(0.56, 0.06, 16, 48), mats.gold, [0, 0.08, 0.39]);
+      addMesh(group, new THREE.IcosahedronGeometry(0.24, 0), mats.cyan, [0, 0.08, 0.44]);
+      addMesh(group, new THREE.TorusGeometry(0.96, 0.022, 12, 48), mats.glass, [0, 0.08, 0], [0.4, 0.5, 0]);
+      break;
+    }
+
+    case 'sw-28': {
+      // Vinayak Healthcare: Intersecting medical cross monolith + biosignal pulse helix
+      addMesh(group, new THREE.BoxGeometry(0.32, 1.08, 0.26), mats.titanium, [0, 0.18, 0]);
+      addMesh(group, new THREE.BoxGeometry(1.08, 0.32, 0.26), mats.titanium, [0, 0.18, 0]);
+      addMesh(group, new THREE.SphereGeometry(0.16, 24, 24), mats.cyan, [0, 0.18, 0.16]);
+      addMesh(group, new THREE.TorusGeometry(0.86, 0.028, 14, 64), mats.gold, [0, 0.18, 0], [0.55, 0.25, 0]);
+      addMesh(group, new THREE.TorusGeometry(0.86, 0.02, 14, 64), mats.cyan, [0, 0.18, 0], [-0.55, -0.25, 0]);
+      break;
+    }
+
     case 'hw-04': {
       // EMG-Based Wireless Controlling System: Titanium biometric cuff + gold electrodes + RF arcs + actuator
       addMesh(group, new THREE.CylinderGeometry(0.46, 0.52, 0.6, 32, 1, true), mats.obsidian, [-0.65, 0.16, 0], [0.2, 0, -Math.PI / 2.4]);

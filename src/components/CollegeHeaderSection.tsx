@@ -4,8 +4,8 @@ import { LineByLineReveal } from './ScrollMotionPrimitives';
 export const CollegeHeaderSection: React.FC = () => {
   return (
     <section
-      aria-label="Institution and Department"
-      className="relative pt-20 pb-14 sm:pt-28 sm:pb-16 px-6 sm:px-10 lg:px-14 max-w-[1400px] mx-auto"
+      aria-label="Institution, Department and Class Tutors"
+      className="relative min-h-screen flex flex-col justify-center pt-20 pb-14 sm:pt-24 sm:pb-16 px-6 sm:px-10 lg:px-14 max-w-[1400px] mx-auto"
     >
       <div className="grid grid-cols-1 md:grid-cols-[auto_1fr_auto] items-center justify-items-center gap-6 sm:gap-10">
         {/* Left: Hindusthan Educational and Charitable Trust Logo */}
@@ -32,12 +32,18 @@ export const CollegeHeaderSection: React.FC = () => {
             Department of Computer Science and Engineering
           </p>
 
-          <div className="layer-meta mt-4 flex items-center justify-center gap-4">
-            <span className="h-px w-10 bg-[#e0b536]/55" aria-hidden="true" />
-            <span className="font-mono-tabular text-sm sm:text-base font-semibold uppercase tracking-[0.28em] text-[#e0b536]">
+          <div className="layer-meta mt-5 flex items-center justify-center gap-5 sm:gap-7">
+            <span
+              className="h-[2px] w-14 sm:w-24 bg-gradient-to-r from-transparent via-[#e0b536]/80 to-[#fff3c4]"
+              aria-hidden="true"
+            />
+            <span className="text-[#fbefef] drop-shadow-[0_0_14px_rgba(251,239,239,0.5)] font-display text-[clamp(2.25rem,4.6vw,3.9rem)] font-extrabold uppercase tracking-[0.24em] leading-none select-none">
               CSE-B
             </span>
-            <span className="h-px w-10 bg-[#e0b536]/55" aria-hidden="true" />
+            <span
+              className="h-[2px] w-14 sm:w-24 bg-gradient-to-l from-transparent via-[#e0b536]/80 to-[#fff3c4]"
+              aria-hidden="true"
+            />
           </div>
         </div>
 
@@ -49,6 +55,33 @@ export const CollegeHeaderSection: React.FC = () => {
             decoding="async"
             className="h-20 sm:h-24 w-auto object-contain"
           />
+        </div>
+      </div>
+
+      {/* Class Tutors (Side by Side on the same page) */}
+      <div className="layer-meta mt-10 sm:mt-14 max-w-3xl w-full mx-auto text-center">
+        <p className="font-mono-tabular text-xs uppercase tracking-[0.26em] text-[#e0b536] mb-4">
+          Class Tutors · CSE-B
+        </p>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 sm:gap-8">
+          <div className="rounded-xl bg-[#0e100f]/60 backdrop-blur-md border border-[#F1EDE4]/12 px-6 py-5 flex flex-col items-center justify-center">
+            <h3 className="font-display text-xl sm:text-2xl font-bold text-[#F1EDE4] tracking-tight">
+              Mrs. Suganthi D
+            </h3>
+            <p className="font-mono-tabular text-xs sm:text-sm uppercase tracking-[0.2em] text-[#e0b536] mt-1.5">
+              AP/CSE
+            </p>
+          </div>
+
+          <div className="rounded-xl bg-[#0e100f]/60 backdrop-blur-md border border-[#F1EDE4]/12 px-6 py-5 flex flex-col items-center justify-center">
+            <h3 className="font-display text-xl sm:text-2xl font-bold text-[#F1EDE4] tracking-tight">
+              Mrs. Banupriya M
+            </h3>
+            <p className="font-mono-tabular text-xs sm:text-sm uppercase tracking-[0.2em] text-[#e0b536] mt-1.5">
+              AP/CSE
+            </p>
+          </div>
         </div>
       </div>
     </section>

@@ -98,8 +98,9 @@ export const MemberPortraitCard: React.FC<MemberPortraitCardProps> = ({
             <img
               src={spec.url}
               alt={name}
-              loading="lazy"
-              decoding="async"
+              loading="eager"
+              decoding="sync"
+              fetchPriority="high"
               style={photoStyle}
               className="select-none pointer-events-none brightness-[1.03] contrast-[1.04]"
             />

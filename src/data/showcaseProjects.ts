@@ -27,7 +27,7 @@ import karthikeyanPhotoImg from '../assets/images/members/karthikeyan.jpeg';
 import kaushikPhotoImg from '../assets/images/members/kaushik_s.jpeg';
 import kavineshPhotoImg from '../assets/images/members/kavinesh.jpeg';
 import kaviyarasiPhotoImg from '../assets/images/members/kaviyarasi.jpeg';
-import kishoreGPhotoImg from '../assets/images/members/kishore_g.png';
+import kishoreGPhotoImg from '../assets/images/members/kishore_g.jpeg';
 import kishoreSPhotoImg from '../assets/images/members/kishore_s.jpeg';
 import kowsickPhotoImg from '../assets/images/members/kowsick_s.jpeg';
 import meenatchiPhotoImg from '../assets/images/members/meenatchi_sundharam_v.jpeg';
@@ -39,14 +39,18 @@ import mohanPhotoImg from '../assets/images/members/mohan.jpeg';
 import mohanambigaPhotoImg from '../assets/images/members/mohanambiga.jpeg';
 import hashimKhanPhotoImg from '../assets/images/members/muhammed_hashim_khan.jpeg';
 import mukilaPhotoImg from '../assets/images/members/mukila.jpeg';
-import muthuramanPhotoImg from '../assets/images/members/muthuraman.png';
+import muthuramanPhotoImg from '../assets/images/members/muthuraman.jpeg';
 import nishanthPhotoImg from '../assets/images/members/nishanth_a.jpeg';
+import nishanthPPhotoImg from '../assets/images/members/nishanth_p.jpeg';
 import nivyasriPhotoImg from '../assets/images/members/nivyasri.jpeg';
 import paulJevisonPhotoImg from '../assets/images/members/paul_jevison.jpeg';
 import pavithraPhotoImg from '../assets/images/members/pavithra_r.jpeg';
 import poojaPhotoImg from '../assets/images/members/pooja_s.jpeg';
+import pranavPSPhotoImg from '../assets/images/members/pranav_p_s.jpeg';
 import pranavaSaaiPhotoImg from '../assets/images/members/pranava_saai.jpeg';
+import praveenKumarRPhotoImg from '../assets/images/members/praveen_kumar_r.jpeg';
 import praveenPhotoImg from '../assets/images/members/praveen.jpeg';
+import prethikaBPhotoImg from '../assets/images/members/prethika_b.jpeg';
 import priyaPhotoImg from '../assets/images/members/priya_s.jpeg';
 import ragamalavigaPhotoImg from '../assets/images/members/ragamalaviga.jpeg';
 import ragulPhotoImg from '../assets/images/members/ragul_v.jpeg';
@@ -83,16 +87,16 @@ const MEMBER_PHOTO_SPECS: Record<string, MemberPhotoSpec> = {
   'mukila t': { url: mukilaPhotoImg, faceX: 50, faceY: 34, zoom: 1.15, ratio: 0.75 },
   'muthuraman c k': { url: muthuramanPhotoImg, faceX: 50, faceY: 33, zoom: 1.16, ratio: 0.7467 },
   'nishanth a': { url: nishanthPhotoImg, faceX: 47, faceY: 46, zoom: 1.7, ratio: 0.75 },
-  'nishanth p': { url: '/assets/aistudio/Nishanth_P_6f5c5ece.jpeg', faceX: 50, faceY: 34, zoom: 1.15, ratio: 0.7765 },
+  'nishanth p': { url: nishanthPPhotoImg, faceX: 50, faceY: 34, zoom: 1.15, ratio: 0.7765 },
   'nivyasri b': { url: nivyasriPhotoImg, faceX: 50, faceY: 37, zoom: 1.08, ratio: 0.75 },
   'paul jevison j s': { url: paulJevisonPhotoImg, faceX: 48, faceY: 47, zoom: 1.55, ratio: 0.7127 },
   'pavithra r': { url: pavithraPhotoImg, faceX: 50, faceY: 37, zoom: 1.05, ratio: 0.9139 },
   'pooja s': { url: poojaPhotoImg, faceX: 50, faceY: 38, zoom: 1.02, ratio: 0.8003 },
-  'pranav p s': { url: '/assets/aistudio/Pranav_PS_bc2dd74d.jpeg', faceX: 50, faceY: 32, zoom: 1.15, ratio: 0.8248 },
+  'pranav p s': { url: pranavPSPhotoImg, faceX: 50, faceY: 32, zoom: 1.15, ratio: 0.8248 },
   'pranava saai s': { url: pranavaSaaiPhotoImg, faceX: 45, faceY: 24, zoom: 1.65, ratio: 0.75 },
-  'praveen kumar r': { url: '/assets/aistudio/praveen_Kumar_R_a0f6e93b.jpeg', faceX: 50, faceY: 36, zoom: 1.15, ratio: 0.7695 },
+  'praveen kumar r': { url: praveenKumarRPhotoImg, faceX: 50, faceY: 36, zoom: 1.15, ratio: 0.7695 },
   'praveen m': { url: praveenPhotoImg, faceX: 50, faceY: 27, zoom: 1.45, ratio: 0.75 },
-  'prethika b': { url: '/assets/aistudio/prethika_B_e9fc25f4.jpeg', faceX: 50, faceY: 33, zoom: 1.15, ratio: 0.7076 },
+  'prethika b': { url: prethikaBPhotoImg, faceX: 50, faceY: 33, zoom: 1.15, ratio: 0.7076 },
   'priya s': { url: priyaPhotoImg, faceX: 48, faceY: 34, zoom: 1.15, ratio: 1.0 },
   'ragamalaviga rs': { url: ragamalavigaPhotoImg, faceX: 50, faceY: 36, zoom: 1.08, ratio: 0.6656 },
   'ragul v': { url: ragulPhotoImg, faceX: 51, faceY: 46, zoom: 1.55, ratio: 0.6656 },
@@ -102,6 +106,7 @@ const MEMBER_PHOTO_SPECS: Record<string, MemberPhotoSpec> = {
 
 const MEMBER_NAME_ALIASES: Record<string, string> = {
   'ikhana sherin': 'ikshana sherin',
+  'kaviyarasi': 'kaviyarasi n',
   'meenatchi sundharam v': 'meenatchisundaram v',
   'meenatchisundaram': 'meenatchisundaram v',
   'mohamed bayas': 'mohamed bayas m',
@@ -126,6 +131,24 @@ export const MEMBER_PHOTO_MAP: Record<string, string> = Object.fromEntries([
     MEMBER_PHOTO_SPECS[target].url,
   ]),
 ]);
+
+const preloadedPhotoCache = new Map<string, HTMLImageElement>();
+let memberPreloadStarted = false;
+
+export function preloadMemberPhotos(): void {
+  if (typeof window === 'undefined' || memberPreloadStarted) return;
+  memberPreloadStarted = true;
+
+  const uniqueUrls = Array.from(new Set(Object.values(MEMBER_PHOTO_SPECS).map((s) => s.url)));
+  uniqueUrls.forEach((url) => {
+    if (preloadedPhotoCache.has(url)) return;
+    const img = new window.Image();
+    img.decoding = 'async';
+    img.src = url;
+    img.decode?.().catch(() => {});
+    preloadedPhotoCache.set(url, img);
+  });
+}
 
 export function getMemberPhotoSpec(memberName: string): MemberPhotoSpec | undefined {
   const normalized = memberName.toLowerCase().trim();
@@ -457,6 +480,72 @@ const RAW_SHOWCASE_ENTRIES: RawShowcaseEntry[] = [
       'Siva Subramanyam P',
       'Priya S',
     ],
+  },
+  {
+    id: 'sw-23',
+    name: 'Daily Task Reminder System',
+    category: 'Software',
+    domainCategory: 'Cloud/DevOps',
+    status: 'Completed',
+    description:
+      'A simple application that helps users organize their daily activities and set reminders for important tasks. It sends timely notifications to ensure users never miss deadlines or appointments.',
+    teamMembers: ['Kaviyarasi N'],
+    isSolo: true,
+  },
+  {
+    id: 'sw-24',
+    name: 'Online Quiz Application',
+    category: 'Software',
+    domainCategory: 'AI/ML',
+    status: 'Completed',
+    description:
+      'An interactive platform where users can participate in quizzes, answer questions, and view their scores instantly. It helps improve knowledge through practice tests and performance tracking.',
+    teamMembers: ['Kaviyarasi N'],
+    isSolo: true,
+  },
+  {
+    id: 'sw-25',
+    name: 'Library Management System',
+    category: 'Software',
+    domainCategory: 'Cloud/DevOps',
+    status: 'Completed',
+    description:
+      'A digital platform for managing library operations, including book availability, issuing, returning, and member records. It reduces manual work and makes book management easier and faster.',
+    teamMembers: ['Kaviyarasi N'],
+    isSolo: true,
+  },
+  {
+    id: 'sw-26',
+    name: 'Personal Budget Management System',
+    category: 'Software',
+    domainCategory: 'AI/ML',
+    status: 'Completed',
+    description:
+      'An application that helps users track their income, expenses, and savings in one place. It provides spending summaries and budget reports to encourage better financial management.',
+    teamMembers: ['Kaviyarasi N'],
+    isSolo: true,
+  },
+  {
+    id: 'sw-27',
+    name: 'Personal Digital Vault',
+    category: 'Software',
+    domainCategory: 'CyberSecurity',
+    status: 'Completed',
+    description:
+      'A secure application that allows users to store and manage important personal documents and digital files. It protects sensitive information through authentication and secure access.',
+    teamMembers: ['Kaviyarasi N'],
+    isSolo: true,
+  },
+  {
+    id: 'sw-28',
+    name: 'Vinayak Healthcare',
+    category: 'Software',
+    domainCategory: 'BioTech',
+    status: 'Completed',
+    description:
+      'A healthcare management application designed to help users access healthcare services, manage medical information, and keep track of appointments. It aims to make healthcare services more accessible and convenient.',
+    teamMembers: ['Kaviyarasi N'],
+    isSolo: true,
   },
 
   // =========================================================================
