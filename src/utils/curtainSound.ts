@@ -10,17 +10,13 @@
  * When no custom MP3 is present, the built-in Web Audio synthesizer plays.
  */
 
+import curtainOpenMp3 from '../assets/sounds/curtain-open.mp3';
+
 const CUSTOM_OPEN_MP3_URL: string | null = null; // e.g. '/sounds/curtain-open.mp3'
 const CUSTOM_CLOSE_MP3_URL: string | null = null; // e.g. '/sounds/curtain-close.mp3'
 
-const bundledSounds = import.meta.glob('../assets/sounds/*.mp3', {
-  eager: true,
-  query: '?url',
-  import: 'default',
-}) as Record<string, string>;
-
-const OPEN_MP3_SRC = CUSTOM_OPEN_MP3_URL ?? bundledSounds['../assets/sounds/curtain-open.mp3'] ?? null;
-const CLOSE_MP3_SRC = CUSTOM_CLOSE_MP3_URL ?? bundledSounds['../assets/sounds/curtain-close.mp3'] ?? null;
+const OPEN_MP3_SRC = CUSTOM_OPEN_MP3_URL ?? curtainOpenMp3 ?? null;
+const CLOSE_MP3_SRC = CUSTOM_CLOSE_MP3_URL ?? null;
 
 let sharedAudioCtx: AudioContext | null = null;
 let activeStopper: (() => void) | null = null;
