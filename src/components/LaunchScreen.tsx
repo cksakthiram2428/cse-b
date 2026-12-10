@@ -53,8 +53,8 @@ export const LaunchScreen: React.FC<LaunchScreenProps> = ({
           reducedMotion
             ? { duration: 0.35 }
             : {
-                duration: isClosing ? 1.15 : 1.9,
-                delay: isOpen ? 0.15 : isClosing ? 0.08 : 0,
+                duration: isClosing ? 1.15 : 3.1,
+                delay: isOpen ? 0.25 : isClosing ? 0.08 : 0,
                 ease: [0.4, 0, 0.2, 1],
               }
         }
@@ -81,8 +81,8 @@ export const LaunchScreen: React.FC<LaunchScreenProps> = ({
           reducedMotion
             ? { duration: 0.3 }
             : {
-                duration: isClosing ? 1.15 : 1.55,
-                delay: isOpen ? 0.16 : isClosing ? 0.14 : 0,
+                duration: isClosing ? 1.15 : 2.4,
+                delay: isOpen ? 0.25 : isClosing ? 0.14 : 0,
                 ease: [0.42, 0, 0.2, 1],
               }
         }
@@ -101,7 +101,7 @@ export const LaunchScreen: React.FC<LaunchScreenProps> = ({
           reducedMotion
             ? { duration: 0.3 }
             : {
-                duration: isClosing ? 1.25 : 1.6,
+                duration: isClosing ? 1.25 : 2.6,
                 delay: isClosing ? 0.12 : 0,
                 ease: [0.4, 0, 0.2, 1],
               }

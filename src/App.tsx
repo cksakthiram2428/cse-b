@@ -17,8 +17,8 @@ import { playCurtainCloseSound, playCurtainOpenSound } from './utils/curtainSoun
 import { Student } from './types';
 import './styles/curtain.css';
 
-const CURTAIN_OPEN_MS = 2500;
-const CURTAIN_HERO_SYNC_MS = 850;
+const CURTAIN_OPEN_MS = 4000;
+const CURTAIN_HERO_SYNC_MS = 1450;
 const CURTAIN_CLOSE_MS = 1480;
 const REDUCED_MOTION_MS = 380;
 

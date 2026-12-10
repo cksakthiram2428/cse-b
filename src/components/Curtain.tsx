@@ -26,7 +26,7 @@ export const Curtain: React.FC<CurtainProps> = ({ side, isOpen, isClosing, reduc
           ease: CLOSE_EASE,
         }
       : {
-          duration: 2.5,
+          duration: 4.0,
           times: isOpen ? [0, 0.32, 0.72, 1] : undefined,
           ease: CINEMATIC_EASE,
         };
@@ -49,7 +49,7 @@ export const Curtain: React.FC<CurtainProps> = ({ side, isOpen, isClosing, reduc
           ease: FABRIC_CLOSE_EASE,
         }
       : {
-          duration: 2.5,
+          duration: 4.0,
           times: isOpen ? [0, 0.32, 0.72, 1] : undefined,
           ease: CINEMATIC_EASE,
         };
@@ -104,8 +104,8 @@ export const Curtain: React.FC<CurtainProps> = ({ side, isOpen, isClosing, reduc
                   ease: CLOSE_EASE,
                 }
               : {
-                  duration: 2.18,
-                  delay: leadingOffset * 0.026,
+                  duration: 3.55,
+                  delay: leadingOffset * 0.042,
                   times: [0, 0.35, 0.75, 1],
                   ease: CINEMATIC_EASE,
                 };
